@@ -16,7 +16,8 @@ export async function turning(canvas) {
     g.fillStyle = "#eef4f1"; g.fillRect(x, y, u * ROUND, h); const sharp = t <= 0 ? 0 : Math.min(ROUND, front + 0.45), from = START - 0.45; g.save(); g.shadowColor = "rgba(20,26,22,.22)"; g.shadowBlur = 10 * d; g.fillStyle = "#fff"; g.fillRect(x, y, Math.min(span, known) * u, h); g.restore(); g.drawImage(soft, x, y);
     if (sharp > from) { const lap = front > ROUND ? Math.max(0, front - ROUND + 0.45) : 0, w = Math.min(span, sharp) - from; g.drawImage(flat, from * u, 0, w * u, h, x + from * u, y, w * u, h); if (lap) g.drawImage(flat, 0, 0, Math.min(from + 0.02, lap) * u, h, x, y, Math.min(from + 0.02, lap) * u, h); }
     if (known > span) { g.fillStyle = "#e48a1f"; g.fillRect(x + span * u, y, (Math.min(ROUND, known) - span) * u, h); }
-    g.fillStyle = "#c8202b"; const now = x + Math.min(ROUND, t > 0 ? Math.min(front, ROUND) : START) * u; if (t > 0 && t < 1) { g.fillRect(now - 1.5 * d, y - 14 * d, 3 * d, h + 28 * d); }
+    g.fillStyle = "#c8202b"; const now = x + (front > ROUND ? Math.min(from + 0.02, front - ROUND + 0.45) : Math.min(ROUND, front + 0.45)) * u; if (t > 0 && t < 1) { // the edge that is being laid down
+       g.fillRect(now - 1.5 * d, y - 14 * d, 3 * d, h + 28 * d); }
     if (t < 0.05) { g.globalAlpha = 1 - t / 0.05; g.lineWidth = 4 * d; g.strokeStyle = "#c8202b"; g.strokeRect(x + 2 * d, y + 2 * d, ONE * u - 4 * d, h - 4 * d); g.globalAlpha = 1; }
     const deg = Math.round((known * 180) / Math.PI), text = String(deg); if (seen.textContent !== text) seen.textContent = text; const b = p < 0.24 ? 0 : p < 0.78 ? 1 : 2; if (b !== shown) { shown = b; beats.forEach((q, i) => q.classList.toggle("on", i === b)); }
   };

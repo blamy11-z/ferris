@@ -20,7 +20,9 @@ function shrink(from, w, h) { const c = document.createElement("canvas"); c.widt
  */
 export function paint(g, k, { x, floor, r, front, peel = null, rest = 0, label = true }) {
   const h = VIEW * r, w = (952 / 1400) * h, top = floor - h * ((MID + VIEW / 2) / VIEW), turn = ((((front - rest) / C) % 1) + 1) % 1, f = Math.round(turn * FRAMES) % FRAMES;
-  g.imageSmoothingQuality = "high"; g.drawImage(f === 0 ? k.bare : turns[f] ?? k.bare, x - w / 2, top, w, h);
+  g.imageSmoothingQuality = "high"; g.drawImage(k.bare, x - w / 2, top, w, h);
+  // Cap, glass edge, base and shadow stay the same all the way round, so they come from the large picture. Only the tablets behind the glass change.
+  if (f && turns[f]) { const at = (v) => top + ((MID + VIEW / 2 - v) / VIEW) * h; g.save(); g.beginPath(); g.rect(x - 0.955 * r, at(2.42), 1.91 * r, at(0.17) - at(2.42)); g.clip(); g.drawImage(turns[f], x - w / 2, top, w, h); g.restore(); }
   if (label) {
     const px = RAD * r, tex = sized(k, TALL * r * NEAR), s = tex.width / LONG, end = Math.PI / 2 - Math.asin(1 / D), Y = (v, z) => floor - (EYE + ((v - EYE) * D) / (D - z)) * r;
     for (let c = Math.ceil(-px); c < px; c++) {

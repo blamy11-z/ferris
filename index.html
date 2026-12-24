@@ -44,7 +44,7 @@
     <div style="--pt:13.6"><dt>Alder Street Pharmacy</dt><dd>The pharmacy’s name <span>13.6 point</span></dd></div>
     <div style="--pt:9.3"><dt>Take 2 tablets by mouth twice daily</dt><dd>What to do <span>9.3 point</span></dd></div>
     <div style="--pt:6.5"><dt>Do not take with aspirin</dt><dd>What can hurt you <span>6.5 point</span></dd></div>
-    <div style="--pt:18" class="should"><dt>18 point, bold</dt><dd>What large print should be <span>18 point</span></dd></div>
+    <div style="--pt:18" class="should"><dt>Do not take with aspirin</dt><dd>In large print <span>18 point, bold</span></dd></div>
   </dl>
   <p class="small">Average sizes on 85 pharmacy labels, all four lines drawn at the same scale. On 70 of the 85 bottles the reader had to tip the bottle sideways to read the warning stickers. <a href="https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/412983">Shrank and others, 2007</a>. Large print: <a href="https://www.access-board.gov/rx.html">U.S. Access Board</a>.</p>
 </section>
@@ -56,12 +56,11 @@
     <div class="side">
       <div class="start">
         <ol><li>Stand the bottle upright and fill half the picture with it.</li><li>Turn it slowly in one place, a full circle in about ten seconds.</li><li>Stop when Ferris says so.</li></ol>
-        <button class="btn light" data-start="camera">Use my camera</button><button class="btn line" data-start="sample">Try the sample bottle</button><button class="btn line" data-start="file">Choose a video</button><input id="file" type="file" accept="video/*" hidden>
+        <label class="tick"><input type="checkbox" id="guide" checked>Talk me through it out loud</label>
+        <button class="btn light" data-start="camera">Use my camera</button><button class="btn amber" data-start="sample">Try the sample bottle</button><button class="btn line" data-start="file">Choose a video</button><input id="file" type="file" accept="video/*" hidden>
       </div>
-      <div class="live"><p class="turned"><span id="degrees">0</span>°<span class="of"> of 360</span></p><div class="gauge" id="gauge"></div><p id="say" role="status" aria-live="polite"></p><button class="btn line" id="stop" hidden>Stop here</button></div>
-      <label class="tick"><input type="checkbox" id="guide">Talk me through it</label>
+      <div class="live"><p class="turned"><span id="degrees">0</span>°<span class="of"> of 360</span></p><p id="say" role="status" aria-live="polite"></p><div class="gauge" id="gauge"></div><div class="grow"><canvas id="strip" width="8" height="8" aria-label="The label so far"></canvas></div><button class="btn line" id="stop" hidden>Stop here</button></div>
     </div>
-    <div class="grow"><canvas id="strip" width="8" height="8" aria-label="The label so far"></canvas></div>
   </div>
   <div class="problem" id="problem" role="alert" hidden></div>
   <p class="small">The picture stays on this device. Nothing is uploaded, and nothing is kept when you close the page.</p>
@@ -70,8 +69,8 @@
 <section class="result" id="result" hidden>
   <div class="wrap"><h3 tabindex="-1">Here is the whole label</h3><p id="summary"></p></div>
   <div class="sheet" id="sheet" tabindex="0" aria-label="The flat label. Scroll sideways to see all of it."><div class="paper" id="paper"><canvas id="flat"></canvas></div></div>
-  <div class="wrap">
-    <div class="tools"><button class="btn" id="aloud">Read it aloud</button><button class="btn plain" id="bigger">Bigger words</button><form id="finder"><label for="find">Find a word</label><input id="find" type="search" placeholder="aspirin" autocomplete="off"><button class="btn plain">Find</button></form></div>
+  <div class="wrap desk">
+    <div class="tools pair"><button class="btn" id="aloud">Read it aloud</button><button class="btn plain" id="bigger">Bigger words</button></div><form id="finder"><label for="find">Find a word</label><input id="find" type="search" placeholder="aspirin" autocomplete="off"><button class="btn plain">Find</button></form>
     <p id="answer" role="status" aria-live="polite"></p>
     <div id="words" class="words"></div>
     <p class="care">Ferris can misread. Check every number against the picture of the label, and ask your pharmacist before you change what you take.</p>
@@ -80,11 +79,11 @@
 </section>
 
 <section class="how" id="how"><div class="hold">
-  <div class="wrap"><div class="tell"><h2>One photo sees less than half</h2>
-    <p data-beat="0">A round bottle hides its far side, and the print squeezes together at both edges. On this one, “Do not take with aspirin” is out of sight.</p>
-    <p data-beat="1">As the bottle turns, Ferris follows the print, measures the angle and lays each new strip beside the last one.</p>
-    <p data-beat="2">After a full circle the first words come round again. Now it knows that nothing is missing.</p></div>
-    <p class="count" aria-hidden="true"><span id="seen">162</span>°</p></div>
+  <div class="wrap"><div class="tell">
+    <div data-beat="0"><h2>One photo sees less than half</h2><p>A round bottle hides its far side, and the print squeezes together at both edges. On this one, “Do not take with aspirin” is out of sight.</p></div>
+    <div data-beat="1"><h2>Each small turn adds a strip</h2><p>Ferris follows the print as it moves, measures the angle and lays the new strip beside the last one.</p></div>
+    <div data-beat="2"><h2>A full turn shows all of it</h2><p>The first words come round again, so Ferris knows it has seen the whole label.</p></div></div>
+    <p class="count" aria-hidden="true"><b><span id="seen">162</span>°</b> of 360</p></div>
   <canvas id="turning" role="img" aria-label="A pill bottle turning while its label is laid out flat below it, from 162 degrees in one photo to the full 360."></canvas>
 </div></section>
 
