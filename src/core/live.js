@@ -16,32 +16,35 @@ const deg = (r) => (r * 180) / Math.PI;
  * which is the version that was measured in results/.
  */
 export class Live {
-  constructor(W, H, { least = 20, most = 260 } = {}) {
+  constructor(W, H, { least = 20, most = 260, again = [45, 80, 115], tail = 14 } = {}) {
     this.W = W; this.H = H; this.by = Math.max(1, Math.round(Math.max(W, H) / 450)); this.w = (W / this.by) | 0; this.h = (H / this.by) | 0;
-    this.least = least; this.most = most; this.frames = []; this.small = []; this.poses = []; this.phase = "look"; this.follower = null; this.moved = 0; this.tried = 0; this.speeds = [];
+    this.least = least; this.most = most; this.again = [...again]; this.tail = tail; this.frames = []; this.small = []; this.poses = []; this.phase = "look"; this.follower = null; this.moved = 0; this.tried = 0; this.speeds = [];
   }
   /** rgba: one picture, W x H. Returns what a screen or a voice needs to know. */
   add(rgba) {
     if (this.phase === "closed" || this.frames.length >= this.most) return this.status();
     const s = grey(rgba, this.W, this.H, this.by), last = this.small.at(-1); this.frames.push(rgba); this.small.push(s);
     this.light = mean(s); this.moved = last ? 0.7 * this.moved + 0.3 * change(last, s) : 0;
-    if (this.follower) { this.follow(s); this.watch(); }
+    if (this.follower) { this.follow(s); if (this.small.length >= this.again[0]) { this.again.shift(); this.find(); } this.watch(); }
     else if (this.small.length >= this.least && this.small.length - this.tried >= 6) this.find();
     return this.status();
   }
+  /** Measures the can from the pictures so far. Done again as the turn goes on: more of the turn gives a better measure. */
   find() {
     this.tried = this.small.length; const n = this.small.length, some = this.small.filter((_, i) => i % Math.ceil(n / 14) === 0), guess = findMoving(some, this.w, this.h);
     if (!(guess.R > this.w * 0.08) || guess.bottom - guess.top < this.h * 0.12) return;
-    const mask = changing(some, this.w, this.h, 8, 4), live = this.small.map((f) => only(f, mask)), gap = Math.max(1, Math.round(n / 14)), at = [0.1, 0.3, 0.5, 0.7, 0.95].map((q) => Math.floor(q * (n - gap - 1)));
+    const mask = changing(some, this.w, this.h, 8, n < 40 ? 4 : 6), live = this.small.map((f) => only(f, mask)), gap = Math.max(1, Math.round(n / 50) + (n < 40 ? 1 : 0)), at = [0.1, 0.3, 0.5, 0.7, 0.95].map((q) => Math.floor(q * (n - gap - 1)));
     const g = calibrate(at.map((i) => [live[i], live[i + gap]]), live.filter((_, i) => i % Math.ceil(n / 24) === 0), this.w, this.h, guess);
     if (g.fit < 0.35 || Math.abs(g.step) < 0.004) return; // nothing that turns
-    this.g = g; this.phase = "turn"; this.follower = new Follower(g, this.w, this.h, this.small.filter((_, i) => i % Math.ceil(n / 24) === 0), { speed: g.step / gap });
-    for (const f of this.small) this.follow(f);
+    const next = new Follower(g, this.w, this.h, this.small.filter((_, i) => i % Math.ceil(n / 30) === 0), { speed: g.step / gap }), poses = this.small.map((f) => next.add(f)), good = (list) => list.reduce((x, p) => x + (p.held ? p.fit : 0), 0) / list.length;
+    if (this.follower && good(poses) < good(this.poses)) return; // the first measure was the better one
+    this.g = g; this.phase = "turn"; this.follower = next; this.poses = poses; this.speeds = poses.slice(-9).map((p, i, l) => (i ? Math.abs(p.angle - l[i - 1].angle) : 0)).slice(1);
   }
   follow(s) { const p = this.follower.add(s), before = this.poses.at(-1); this.poses.push(p); if (before) { this.speeds.push(Math.abs(p.angle - before.angle)); if (this.speeds.length > 8) this.speeds.shift(); } }
   watch() {
+    if (this.ends) { if (this.frames.length >= this.ends) this.phase = "closed"; return; } // a little more than one turn, so that both ends of the label can be laid over each other
     const a = this.poses.map((p) => p.angle), span = Math.max(...a) - Math.min(...a);
-    if (span < 5.2 || this.poses.length % 4) return; const loop = this.follower.loop(); if (loop.score > 0.62) { this.loop = loop; this.phase = "closed"; }
+    if (span < 5.2 || this.poses.length % 4) return; const loop = this.follower.loop(); if (loop.score > 0.62) { this.loop ??= loop; this.ends ??= this.frames.length + this.tail; }
   }
   status() {
     const p = this.poses.at(-1), a = this.poses.map((q) => q.angle), span = a.length ? Math.max(...a) - Math.min(...a) : 0, held = this.poses.slice(-8), speed = this.speeds.length ? this.speeds.reduce((x, y) => x + y, 0) / this.speeds.length : 0;
@@ -54,7 +57,10 @@ export class Live {
     const w = b - a + 1, data = new Uint8ClampedArray(w * rows * 4); for (let r = 0; r < rows; r++) for (let c = 0; c < w; c++) { const i = r * wide + a + c, o = (r * w + c) * 4, v = weight[i] > 1e-3 ? 128 + sum[i] / weight[i] : 0; data[o] = data[o + 1] = data[o + 2] = v; data[o + 3] = weight[i] > 1e-3 ? 255 : 0; }
     return { data, width: w, height: rows };
   }
-  finish() { return settle(scan(this.frames, this.W, this.H, this.g ? { guess: scaled(this.g, this.by) } : {})); }
+  finish() {
+    const r = settle(scan(this.frames, this.W, this.H)); if (r.closed || !this.g) return r;
+    const second = settle(scan(this.frames, this.W, this.H, { guess: scaled(this.g, this.by) })); return second.closed || second.degrees > r.degrees * 1.15 ? second : r;
+  }
 }
 
 /** One finished label, and whether the whole way round was seen. */

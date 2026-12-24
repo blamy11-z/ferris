@@ -1,0 +1,25 @@
+import test from "node:test"; import assert from "node:assert/strict";
+import { density, project, likeness, slide, rescale, calibrate, findMoving } from "../src/core/unroll.js";
+import { scan, grey } from "../src/core/scan.js"; import { settle, Live } from "../src/core/live.js"; import { film } from "./film.js";
+
+test("the middle of the can is where it should be, and nearer print looks wider", () => {
+  const g = { cx: 200, R: 100, d: 6, y0: 150 }; assert.deepEqual(project(g, 0, 0), [200, 150]);
+  const [a] = project(g, 0.01, 0), [b] = project(g, 0.9, 0), [c] = project(g, 0.91, 0); assert.ok(a - 200 > c - b);
+  assert.ok(Math.abs((a - 200) / 0.01 - density(g)) < 0.5);
+});
+test("rescaling changes the pixels per radian by exactly what was asked", () => { const g = { cx: 0, R: 150, d: 6.5, y0: 0 }; for (const by of [0.9, 1, 1.04]) assert.ok(Math.abs(density(rescale(g, by)) / density(g) - by) < 1e-6); });
+test("a slide is found to a part of a pixel, and up and down too", () => {
+  const w = 80, h = 40, at = (dx, dy) => Float32Array.from({ length: w * h }, (_, i) => Math.sin(((i % w) + dx) * 0.37) * 50 + Math.cos((((i / w) | 0) + dy) * 0.5 + ((i % w) + dx) * 0.11) * 50);
+  const s = slide(at(0, 0), at(3.4, 1), w, h, -8, 8, 2, 1); assert.ok(Math.abs(s.dx - 3.4) < 0.15 && Math.abs(s.dy - 1) < 0.2 && s.score > 0.95, JSON.stringify(s));
+});
+test("likeness of a picture with itself is 1, and with a blank one it is refused", () => { const a = Float32Array.from({ length: 400 }, (_, i) => (i * 7919) % 101); assert.ok(likeness(a, a, 20, 20, 0) > 0.999); assert.equal(likeness(a, new Float32Array(400), 20, 20, 0), -1); });
+
+const can = film({ turn: 400, frames: 90 });
+test("one whole turn closes and measures 360 degrees", () => { const r = settle(scan(can.frames, can.W, can.H)); assert.ok(r.closed, `turn ${r.scan.turnDeg}`); assert.equal(r.degrees, 360); assert.ok(Math.abs(r.label.width / (2 * Math.PI * r.scan.strip.scale) - 1) < 0.04); });
+test("half a turn is not passed off as a whole one", () => { const half = film({ turn: 190, frames: 60 }), r = settle(scan(half.frames, half.W, half.H)); assert.equal(r.closed, false); assert.ok(r.degrees > 120 && r.degrees < 240, String(r.degrees)); });
+test("the live version finds the can, stops by itself and says nothing was wrong", () => {
+  const live = new Live(can.W, can.H); let s; const said = new Set(); for (const f of can.frames) { s = live.add(f); if (s.say) said.add(s.say); if (s.phase === "closed") break; }
+  assert.equal(s.phase, "closed"); assert.ok(s.count < 90 && s.turned > 340); assert.ok(!said.has("dark") && !said.has("lost"), [...said].join()); assert.ok(live.preview().width > 100); assert.ok(live.finish().closed);
+});
+test("a can that is not turned is never called a label", () => { const still = film({ turn: 0, frames: 50 }), live = new Live(still.W, still.H); let s; for (const f of still.frames) s = live.add(f); assert.notEqual(s.phase, "closed"); });
+test("a dark room is said out loud", () => { const live = new Live(can.W, can.H); assert.equal(live.add(new Uint8Array(can.W * can.H * 4)).say, "dark"); });
