@@ -1,0 +1,8 @@
+node_modules/
+dist/
+design/
+testdata/
+shots/
+media/*.mp4
+.claude/
+.env*
