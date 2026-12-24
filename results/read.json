@@ -3,24 +3,24 @@
   "cans": 24,
   "words": 852,
   "photo": {
-   "words": 699,
-   "share": 0.8204,
+   "words": 698,
+   "share": 0.8192,
    "complete": 0
   },
   "album": {
-   "words": 728,
-   "share": 0.8545,
+   "words": 729,
+   "share": 0.8556,
    "complete": 0
   },
   "unrolled": {
-   "words": 803,
-   "share": 0.9425,
-   "complete": 14
+   "words": 827,
+   "share": 0.9707,
+   "complete": 18
   },
   "flat": {
-   "words": 850,
-   "share": 0.9977,
-   "complete": 22
+   "words": 843,
+   "share": 0.9894,
+   "complete": 19
   }
  },
  "cans": [
@@ -39,7 +39,7 @@
    "id": "can-01",
    "words": 38,
    "photo": 33,
-   "album": 37,
+   "album": 36,
    "unrolled": 38,
    "flat": 38,
    "arc": 101,
@@ -49,22 +49,19 @@
   {
    "id": "can-02",
    "words": 36,
-   "photo": 27,
-   "album": 28,
-   "unrolled": 34,
+   "photo": 28,
+   "album": 29,
+   "unrolled": 36,
    "flat": 36,
    "arc": 95,
    "glare": 150,
-   "missed": [
-    "INGREDIENTS: Kidney beans, water, salt, calcium chloride.",
-    "Drain and rinse before use to lower the sodium by 40%."
-   ]
+   "missed": []
   },
   {
    "id": "can-03",
    "words": 39,
-   "photo": 34,
-   "album": 34,
+   "photo": 31,
+   "album": 33,
    "unrolled": 38,
    "flat": 38,
    "arc": 129,
@@ -76,8 +73,8 @@
   {
    "id": "can-04",
    "words": 29,
-   "photo": 16,
-   "album": 18,
+   "photo": 17,
+   "album": 19,
    "unrolled": 29,
    "flat": 29,
    "arc": 125,
@@ -90,7 +87,7 @@
    "photo": 25,
    "album": 27,
    "unrolled": 36,
-   "flat": 36,
+   "flat": 35,
    "arc": 95,
    "glare": 150,
    "missed": []
@@ -98,7 +95,7 @@
   {
    "id": "can-06",
    "words": 27,
-   "photo": 23,
+   "photo": 24,
    "album": 24,
    "unrolled": 27,
    "flat": 27,
@@ -120,39 +117,32 @@
   {
    "id": "can-08",
    "words": 37,
-   "photo": 31,
-   "album": 31,
-   "unrolled": 28,
-   "flat": 37,
+   "photo": 29,
+   "album": 32,
+   "unrolled": 34,
+   "flat": 34,
    "arc": 92,
    "glare": 150,
    "missed": [
-    "INGREDIENTS: Tomato puree, water, wheat flour, sugar,",
-    "salt, cream (milk), soybean oil, onion powder, basil.",
-    "CONTAINS: MILK, WHEAT, SOY.",
-    "Stir in one can of water. Heat over medium heat until",
-    "hot, about 5 minutes. Do not boil."
+    "CONTAINS: MILK, WHEAT, SOY."
    ]
   },
   {
    "id": "can-09",
    "words": 38,
-   "photo": 33,
-   "album": 35,
-   "unrolled": 35,
+   "photo": 34,
+   "album": 36,
+   "unrolled": 38,
    "flat": 38,
    "arc": 111,
    "glare": 0,
-   "missed": [
-    "Take 1 capsule by mouth three times a day for 10 days.",
-    "Finish all of this medicine unless your doctor tells you"
-   ]
+   "missed": []
   },
   {
    "id": "can-10",
    "words": 36,
-   "photo": 25,
-   "album": 26,
+   "photo": 26,
+   "album": 27,
    "unrolled": 36,
    "flat": 36,
    "arc": 105,
@@ -175,7 +165,7 @@
   {
    "id": "can-12",
    "words": 29,
-   "photo": 26,
+   "photo": 27,
    "album": 28,
    "unrolled": 29,
    "flat": 29,
@@ -193,27 +183,24 @@
    "arc": 96,
    "glare": 90,
    "missed": [
-    "you are pregnant. Do not use salt substitutes."
+    "May cause dizziness. Stand up slowly. Do not take if"
    ]
   },
   {
    "id": "can-14",
    "words": 27,
-   "photo": 24,
-   "album": 24,
-   "unrolled": 23,
+   "photo": 23,
+   "album": 23,
+   "unrolled": 27,
    "flat": 27,
    "arc": 85,
    "glare": 150,
-   "missed": [
-    "INGREDIENTS: Coconut extract, water, guar gum.",
-    "Shake before opening. If the cream has set, stand the"
-   ]
+   "missed": []
   },
   {
    "id": "can-15",
    "words": 42,
-   "photo": 34,
+   "photo": 35,
    "album": 35,
    "unrolled": 40,
    "flat": 41,
@@ -227,10 +214,10 @@
   {
    "id": "can-16",
    "words": 37,
-   "photo": 23,
-   "album": 23,
+   "photo": 25,
+   "album": 25,
    "unrolled": 37,
-   "flat": 37,
+   "flat": 34,
    "arc": 117,
    "glare": 90,
    "missed": []
@@ -260,15 +247,13 @@
   {
    "id": "can-19",
    "words": 39,
-   "photo": 36,
-   "album": 38,
-   "unrolled": 37,
+   "photo": 33,
+   "album": 36,
+   "unrolled": 39,
    "flat": 39,
    "arc": 101,
    "glare": 90,
-   "missed": [
-    "Qty 60   Refills 3   Discard after 02/28/2027"
-   ]
+   "missed": []
   },
   {
    "id": "can-20",
@@ -295,8 +280,8 @@
   {
    "id": "can-22",
    "words": 27,
-   "photo": 25,
-   "album": 25,
+   "photo": 24,
+   "album": 24,
    "unrolled": 27,
    "flat": 27,
    "arc": 96,
@@ -308,12 +293,11 @@
    "words": 42,
    "photo": 37,
    "album": 37,
-   "unrolled": 27,
+   "unrolled": 34,
    "flat": 42,
    "arc": 91,
    "glare": 150,
    "missed": [
-    "tablets on day 3, then 1 tablet on day 4. Take with food.",
     "Do not stop early without asking your doctor."
    ]
   }

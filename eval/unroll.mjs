@@ -1,9 +1,9 @@
 // node eval/unroll.mjs OUTDIR video...   unrolls each video, writes <name>.png and <name>.json
 import { mkdirSync, writeFileSync } from "node:fs"; import { basename, join } from "node:path";
 import { readVideo, savePng } from "./lib.mjs"; import { scan } from "../src/core/scan.js"; import { cutLabel } from "../src/core/cut.js";
-const [out, ...videos] = process.argv.slice(2); mkdirSync(out, { recursive: true });
+const [out, ...videos] = process.argv.slice(2), { FPS, TURN, SIZE } = process.env; mkdirSync(out, { recursive: true });
 for (const v of videos) {
-  const id = basename(v).replace(/\.\w+$/, ""), { frames, W, H } = readVideo(v), t = performance.now(), r = scan(frames, W, H);
+  const id = basename(v).replace(/\.\w+$/, ""), { frames, W, H } = readVideo(v, { fps: +(FPS || 0), turn: TURN || "", size: +(SIZE || 900) }), t = performance.now(), r = scan(frames, W, H);
   const [a, b] = r.strip.range(), closed = r.loop.score > 0.5 && Math.abs(r.turnDeg - 360) < 12, label = cutLabel(r.strip, closed ? r.loop.turn : 0);
   savePng(join(out, id + ".png"), label); 
   const f = (x, n = 2) => +x.toFixed(n);
