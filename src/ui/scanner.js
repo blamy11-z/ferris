@@ -61,7 +61,8 @@ export function scanner() {
   }
   function mark(list) {
     for (const m of document.querySelectorAll(".mark")) m.remove(); for (const w of found ?? []) w.el.classList.toggle("now", !!list?.includes(w)); if (!list?.length) return; const flat = $("flat"), sheet = $("sheet"), k = flat.clientWidth / flat.width;
-    for (const w of list) { const m = document.createElement("i"); m.className = "mark"; m.style.cssText = `left:${(w.x0 - 6) * k}px;top:${(w.y0 - 5) * k}px;width:${(w.x1 - w.x0 + 12) * k}px;height:${(w.y1 - w.y0 + 10) * k}px`; $("paper").append(m); }
+    const runs = []; for (const w of [...list].sort((a, b) => found.indexOf(a) - found.indexOf(b))) { const r = runs.at(-1); if (r && r.row === w.row && found.indexOf(w) === r.last + 1) Object.assign(r, { x1: Math.max(r.x1, w.x1), y0: Math.min(r.y0, w.y0), y1: Math.max(r.y1, w.y1), last: r.last + 1 }); else runs.push({ row: w.row, x0: w.x0, x1: w.x1, y0: w.y0, y1: w.y1, last: found.indexOf(w) }); }
+    for (const w of runs) { const m = document.createElement("i"); m.className = "mark"; m.style.cssText = `left:${(w.x0 - 6) * k}px;top:${(w.y0 - 2) * k}px;width:${(w.x1 - w.x0 + 12) * k}px;height:${(w.y1 - w.y0 + 4) * k}px`; $("paper").append(m); }
     const x = list[0].x0 * k; if (x < sheet.scrollLeft + 20 || list[0].x1 * k > sheet.scrollLeft + sheet.clientWidth - 20) sheet.scrollTo({ left: Math.max(0, x - sheet.clientWidth * 0.3), behavior: "smooth" });
   }
   // Lines that belong together are said in one breath, and its words light up on the label while they are said.
