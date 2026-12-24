@@ -13,3 +13,4 @@ export function savePng(path, { data, width, height }) {
   const r = spawnSync("ffmpeg", ["-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", `${width}x${height}`, "-i", "-", "-frames:v", "1", path], { input: Buffer.from(data.buffer, data.byteOffset, data.byteLength) });
   if (r.status) throw new Error(String(r.stderr));
 }
+export function readPicture(path) { const s = JSON.parse(spawnSync("ffprobe", ["-v", "error", "-show_entries", "stream=width,height", "-of", "json", path]).stdout).streams[0], r = spawnSync("ffmpeg", ["-v", "error", "-i", path, "-f", "rawvideo", "-pix_fmt", "rgba", "-"], { maxBuffer: 1e9 }); return { data: new Uint8Array(r.stdout), width: s.width, height: s.height }; }

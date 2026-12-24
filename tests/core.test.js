@@ -14,12 +14,12 @@ test("a slide is found to a part of a pixel, and up and down too", () => {
 });
 test("likeness of a picture with itself is 1, and with a blank one it is refused", () => { const a = Float32Array.from({ length: 400 }, (_, i) => (i * 7919) % 101); assert.ok(likeness(a, a, 20, 20, 0) > 0.999); assert.equal(likeness(a, new Float32Array(400), 20, 20, 0), -1); });
 
-const can = film({ turn: 400, frames: 90 });
+const can = film({ turn: 440, frames: 116 });
 test("one whole turn closes and measures 360 degrees", () => { const r = settle(scan(can.frames, can.W, can.H)); assert.ok(r.closed, `turn ${r.scan.turnDeg}`); assert.equal(r.degrees, 360); assert.ok(Math.abs(r.label.width / (2 * Math.PI * r.scan.strip.scale) - 1) < 0.04); });
 test("half a turn is not passed off as a whole one", () => { const half = film({ turn: 190, frames: 60 }), r = settle(scan(half.frames, half.W, half.H)); assert.equal(r.closed, false); assert.ok(r.degrees > 120 && r.degrees < 240, String(r.degrees)); });
 test("the live version finds the can, stops by itself and says nothing was wrong", () => {
   const live = new Live(can.W, can.H); let s; const said = new Set(); for (const f of can.frames) { s = live.add(f); if (s.say) said.add(s.say); if (s.phase === "closed") break; }
-  assert.equal(s.phase, "closed"); assert.ok(s.count < 90 && s.turned > 340); assert.ok(!said.has("dark") && !said.has("lost"), [...said].join()); assert.ok(live.preview().width > 100); assert.ok(live.finish().closed);
+  assert.equal(s.phase, "closed"); assert.ok(s.count < 116 && s.turned > 340); assert.ok(!said.has("dark") && !said.has("lost"), [...said].join()); assert.ok(live.preview().width > 100); assert.ok(live.finish().closed);
 });
 test("a can that is not turned is never called a label", () => { const still = film({ turn: 0, frames: 50 }), live = new Live(still.W, still.H); let s; for (const f of still.frames) s = live.add(f); assert.notEqual(s.phase, "closed"); });
 test("a dark room is said out loud", () => { const live = new Live(can.W, can.H); assert.equal(live.add(new Uint8Array(can.W * can.H * 4)).say, "dark"); });
