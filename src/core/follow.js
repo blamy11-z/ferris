@@ -18,15 +18,16 @@ export class Follower {
     this.fixed = fixedPart(some.map((f) => flattenLight(this.sample(f, { lift: 0, roll: 0 }), this.cols, this.rows, this.light)));
     this.at = { angle: 0, lift: 0, roll: 0 }; this.speed = speed; this.count = 0; this.before = null;
   }
+  /** The part of a grey frame that faces the camera, flattened. Along one column the picture position is a straight line, so it is stepped, not recomputed. */
   sample(img, pose) {
     const { g, w, h, cols, rows, scale, h0 } = this, F = g.R * Math.sqrt(g.d * g.d - 1), f = new Float32Array(cols * rows), sin = Math.sin(pose.roll), cos = Math.cos(pose.roll);
     for (let c = 0; c < cols; c++) {
-      const p = -VIEW + (c + 0.5) / scale, q = F / (g.d - Math.cos(p)), X = q * Math.sin(p);
-      for (let r = 0; r < rows; r++) {
-        const Y = q * (h0 + (r + 0.5) / scale - pose.lift), x = g.cx + X * cos - Y * sin, y = g.y0 + X * sin + Y * cos;
-        if (x < 0 || y < 0 || x >= w - 1 || y >= h - 1) { f[r * cols + c] = -1; continue; }
-        const x0 = x | 0, y0 = y | 0, a = x - x0, b = y - y0, j = y0 * w + x0;
-        f[r * cols + c] = (img[j] * (1 - a) + img[j + 1] * a) * (1 - b) + (img[j + w] * (1 - a) + img[j + w + 1] * a) * b;
+      const p = -VIEW + (c + 0.5) / scale, q = F / (g.d - Math.cos(p)), X = q * Math.sin(p), Y = q * (h0 + 0.5 / scale - pose.lift), dx = (-q / scale) * sin, dy = (q / scale) * cos;
+      let x = g.cx + X * cos - Y * sin, y = g.y0 + X * sin + Y * cos;
+      for (let k = c, end = rows * cols; k < end; k += cols, x += dx, y += dy) {
+        if (x < 0 || y < 0 || x >= w - 1 || y >= h - 1) { f[k] = -1; continue; }
+        const x0 = x | 0, y0 = y | 0, a = x - x0, b = y - y0, j = y0 * w + x0, up = img[j] + (img[j + 1] - img[j]) * a, low = img[j + w] + (img[j + w + 1] - img[j + w]) * a;
+        f[k] = up + (low - up) * b;
       }
     }
     return f;
@@ -84,19 +85,23 @@ export class Follower {
   loop() {
     const { rows, scale, sum, weight, wide } = this, seen = (x) => weight[(rows >> 1) * wide + x] > 0.4; let a = 0, b = wide - 1; while (a < b && !seen(a)) a++; while (b > a && !seen(b)) b--;
     const full = 2 * Math.PI * scale; let best = { score: -1, turn: 0 }; if (b - a < full * 0.8) return { ...best, from: a, to: b };
-    const strip = (x0, n) => { const o = new Float32Array(n * rows); for (let r = 0; r < rows; r++) for (let c = 0; c < n; c++) { const i = r * wide + x0 + c; o[r * n + c] = weight[i] > 1e-3 ? sum[i] / weight[i] : 0; } return o; };
-    const first = Math.round(full * 0.76), last = Math.min(Math.round(full * 1.3), Math.floor(b - a - 0.2 * scale)), found = [];
+    const long = b - a, base = new Float32Array(long * rows); for (let r = 0; r < rows; r++) for (let c = 0; c < long; c++) { const i = r * wide + a + c; base[r * long + c] = weight[i] > 1e-3 ? sum[i] / weight[i] : 0; }
+    /** Likeness of the first n columns with the n columns that start `gap` later, the later ones slid up or down by dy. */
+    const like = (gap, n, dy, step) => {
+      let sa = 0, sb = 0, sab = 0, saa = 0, sbb = 0, m = 0;
+      for (let r = Math.max(0, -dy), end = Math.min(rows, rows - dy); r < end; r += step) { let i = (r + dy) * long, j = r * long + gap; for (const stop = i + n; i < stop; i++, j++) { const x = base[i], y = base[j]; sa += x; sb += y; sab += x * y; saa += x * x; sbb += y * y; } m += n; }
+      const va = saa - (sa * sa) / m, vb = sbb - (sb * sb) / m; return va > 1e-3 && vb > 1e-3 ? (sab - (sa * sb) / m) / Math.sqrt(va * vb) : -1;
+    };
+    const first = Math.round(full * 0.76), last = Math.min(Math.round(full * 1.3), Math.floor(long - 0.2 * scale)), found = [], most = Math.round(1.1 * scale);
     for (let gap = first; gap <= last; gap++) {
-      const n = Math.min(b - a - gap, Math.round(1.1 * scale)), A = strip(a, n), B = strip(a + gap, n); let s = -1;
-      for (let dy = -12; dy <= 12; dy += 2) s = Math.max(s, likeness(A, B, n, rows, 0, dy, 3));
+      const n = Math.min(long - gap, most); let s = -1; for (let dy = -12; dy <= 12; dy += 2) s = Math.max(s, like(gap, n, dy, 3));
       found.push(s * Math.min(1, 0.45 + (0.55 * n) / (0.6 * scale))); // a longer overlap is better proof
     }
     // Only a true peak counts: a best value at the very edge of the search is a coincidence, not a full turn.
     for (let i = 2; i < found.length - 2; i++) if (found[i] > best.score && found[i] >= found[i - 1] && found[i] >= found[i + 1] && found[i] - Math.min(...found.slice(Math.max(0, i - 8), i + 9)) > 0.15) best = { score: found[i], turn: (first + i) / scale };
     if (best.score > 0) { // how much higher or lower the print sits one turn later
-      const gap = Math.round(best.turn * scale), n = Math.min(b - a - gap, Math.round(1.1 * scale)), A = strip(a, n), B = strip(a + gap, n); let top = -2, at = 0;
-      for (let dy = -14; dy <= 14; dy++) { const s = likeness(A, B, n, rows, 0, dy, 2); if (s > top) { top = s; at = dy; } }
-      best.lift = (at + peak(likeness(A, B, n, rows, 0, at - 1, 2), top, likeness(A, B, n, rows, 0, at + 1, 2))) / scale;
+      const gap = Math.round(best.turn * scale), n = Math.min(long - gap, most); let top = -2, at = 0; for (let dy = -14; dy <= 14; dy++) { const s = like(gap, n, dy, 2); if (s > top) { top = s; at = dy; } }
+      best.lift = (at + peak(like(gap, n, at - 1, 2), top, like(gap, n, at + 1, 2))) / scale;
     }
     return { ...best, from: a, to: b };
   }

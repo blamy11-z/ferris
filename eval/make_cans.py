@@ -1,5 +1,6 @@
 """Renders test cans: a flat label with known text, wrapped on a cylinder and filmed by a simulated hand-held phone.
-Every product and pharmacy here is invented. Usage: python eval/make_cans.py OUTDIR [count]"""
+Every product and pharmacy here is invented. Usage: python eval/make_cans.py OUTDIR [count] [first]
+Cans 0-23 were used while the unroller was being written. Cans from 24 on carry other texts, typefaces and colors and are only for the final test."""
 import sys, os, json, math, subprocess
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np, cv2
@@ -20,13 +21,27 @@ PILL = [
  ("Prairie Pharmacy", "PREDNISONE 5 MG", ["Take 4 tablets on day 1, then 3 tablets on day 2, then 2", "tablets on day 3, then 1 tablet on day 4. Take with food.", "Do not stop early without asking your doctor.", "Qty 10   Refills 0   Discard after 08/30/2027"]),
 ]
 INKS = [((250, 248, 240), (24, 24, 28)), ((255, 255, 255), (10, 30, 70)), ((178, 34, 40), (255, 250, 240)), ((246, 214, 92), (30, 24, 20)), ((28, 74, 58), (244, 246, 236)), ((222, 232, 240), (20, 20, 40))]
+FACES2 = [("times.ttf", "timesbd.ttf"), ("calibri.ttf", "calibrib.ttf"), ("trebuc.ttf", "trebucbd.ttf"), ("segoeui.ttf", "segoeuib.ttf")]
+FOOD2 = [
+ ("Willow Bend", "Chicken Broth", ["INGREDIENTS: Chicken stock, sea salt, cane sugar, yeast", "extract, celery seed, natural flavor.", "CONTAINS: CELERY. Made on shared lines with milk.", "Do not heat in the can. Pour into a pan and warm", "slowly for 4 minutes."]),
+ ("Cedar Point", "Pinto Beans", ["INGREDIENTS: Pinto beans, water, onion, jalapeno, salt.", "Naturally gluten free. 7 grams of fiber per serving.", "Move leftovers to a covered bowl, chill, and eat", "within 4 days. Packed in Oregon."]),
+ ("Stone Bridge", "Almond Butter", ["INGREDIENTS: Roasted almonds, palm oil, honey, salt.", "CONTAINS: TREE NUTS (ALMOND). May contain peanuts.", "Oil will rise to the top. Stir before each use.", "Not for infants under 12 months."]),
+ ("Garden Row", "Baby Formula", ["INGREDIENTS: Nonfat milk, lactose, vegetable oils, whey.", "Mix 1 level scoop with 2 ounces of boiled, cooled water.", "Never use a microwave. Throw away what is left in the", "bottle after 1 hour. CONTAINS: MILK, SOY."]),
+]
+PILL2 = [
+ ("Hilltop Pharmacy", "WARFARIN 2.5 MG", ["Take 1 tablet by mouth every evening at the same time.", "Do not take aspirin or ibuprofen with this medicine.", "Report any unusual bleeding or bruising right away.", "Qty 30   Refills 2   Discard after 09/12/2027"]),
+ ("Union Drug", "CEPHALEXIN 250 MG", ["Take 2 capsules by mouth every 6 hours for 7 days.", "Tell your pharmacist if you are allergic to penicillin.", "Keep taking it even if you feel better.", "Qty 56   Refills 0   Discard after 04/03/2027"]),
+ ("Riverside Rx", "LEVOTHYROXINE 75 MCG", ["Take 1 tablet on an empty stomach, 60 minutes before", "breakfast. Wait 4 hours before you take calcium or iron.", "Do not change brands without asking.", "Qty 90   Refills 3   Discard after 12/19/2027"]),
+ ("Oak Avenue Rx", "TRAMADOL 50 MG", ["Take 1 tablet every 8 hours only if you need it for pain.", "No more than 3 tablets in 24 hours. Do not drive.", "This medicine can be habit forming.", "Qty 20   Refills 0   Discard after 07/08/2027"]),
+]
+INKS2 = [((236, 230, 214), (60, 26, 22)), ((30, 52, 96), (250, 246, 232)), ((255, 255, 255), (0, 0, 0)), ((236, 138, 52), (34, 20, 12)), ((70, 40, 84), (250, 240, 246)), ((206, 224, 196), (18, 46, 30))]
 S = 382  # label pixels per radian
 
 def label(i):
-    pill = i % 2 == 1
-    brand, name, lines = (PILL if pill else FOOD)[(i // 2) % 4]
-    reg, bold = FACES[(i // 3) % 4]
-    ground, ink = INKS[0] if pill and i % 4 == 1 else INKS[i % 6]
+    pill = i % 2 == 1; food, pills, faces, inks = (FOOD, PILL, FACES, INKS) if i < 24 else (FOOD2, PILL2, FACES2, INKS2)
+    brand, name, lines = (pills if pill else food)[(i // 2) % 4]
+    reg, bold = faces[(i // 3) % 4]
+    ground, ink = inks[0] if pill and i % 4 == 1 else inks[i % 6]
     w, h = round(2 * math.pi * S), 560 if pill else 640
     im = Image.new("RGB", (w, h), ground); d = ImageDraw.Draw(im)
     size = [30, 27, 24][i % 3]
@@ -94,7 +109,7 @@ def render(job):
     return truth
 
 if __name__ == "__main__":
-    out = sys.argv[1]; count = int(sys.argv[2]) if len(sys.argv) > 2 else 24
+    out = sys.argv[1]; count = int(sys.argv[2]) if len(sys.argv) > 2 else 24; first = int(sys.argv[3]) if len(sys.argv) > 3 else 0
     os.makedirs(out, exist_ok=True)
-    with ProcessPoolExecutor(4) as ex: rows = list(ex.map(render, [(i, out) for i in range(count)]))
+    with ProcessPoolExecutor(6) as ex: rows = list(ex.map(render, [(i, out) for i in range(first, first + count)]))
     json.dump(rows, open(os.path.join(out, "truth.json"), "w"), indent=1); print(len(rows), "cans")

@@ -17,8 +17,9 @@ export class Strip {
       const p = (c - this.zero) / scale - angle, k = F / (g.d - Math.cos(p)), X = k * Math.sin(p), near = Math.exp(-((p / focus) ** 2));
       if (g.cx + X < 0 || g.cx + X >= W - 1) continue;
       if (near > this.seen[c]) this.seen[c] = near;
+      const Y = k * (this.h0 + 0.5 / scale - lift), dx = (-k / scale) * sin, dy = (k / scale) * cos; let x = g.cx + X * cos - Y * sin - dx, y = g.y0 + X * sin + Y * cos - dy;
       for (let r = 0; r < rows; r++) {
-        const Y = k * (this.h0 + (r + 0.5) / scale - lift), x = g.cx + X * cos - Y * sin, y = g.y0 + X * sin + Y * cos; if (x < 0 || x >= W - 1 || y < 0 || y >= H - 1) continue;
+        x += dx; y += dy; if (x < 0 || x >= W - 1 || y < 0 || y >= H - 1) continue;
         const x0 = x | 0, fx = x - x0, y0 = y | 0, fy = y - y0, i = (y0 * W + x0) * 4, j = i + W * 4, o = r * cols + c;
         const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
         const R = rgba[i] * w00 + rgba[i + 4] * w10 + rgba[j] * w01 + rgba[j + 4] * w11, G = rgba[i + 1] * w00 + rgba[i + 5] * w10 + rgba[j + 1] * w01 + rgba[j + 5] * w11, B = rgba[i + 2] * w00 + rgba[i + 6] * w10 + rgba[j + 2] * w01 + rgba[j + 6] * w11;
