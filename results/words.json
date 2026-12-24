@@ -2,16 +2,16 @@
  "total": {
   "cans": 24,
   "words": 822,
-  "read": 804,
+  "read": 805,
   "nameWords": 111,
   "name": 111,
   "sideWords": 300,
-  "side": 276,
-  "said": 1265,
-  "doubted": 54,
+  "side": 279,
+  "said": 1270,
+  "doubted": 58,
   "wrong": 22,
   "wrongUnmarked": 7,
-  "complete": 17
+  "complete": 18
  },
  "cans": [
   {
@@ -21,37 +21,33 @@
    "nameWords": 4,
    "name": 4,
    "sideWords": 19,
-   "side": 18,
-   "said": 67,
+   "side": 19,
+   "said": 68,
    "doubted": 4,
-   "wrong": 3,
+   "wrong": 2,
    "wrongUnmarked": [
     "v",
     "ken"
    ],
    "first": "Willow Bend / Chicken Broth",
-   "missed": [
-    "Serving size 1 cup (240 g)"
-   ],
-   "text": "Willow Bend\nChicken Broth\n\nv Bend\nken Broth\n\nINGREDIENTS: Chicken stock, sea salt, cane sugar, yeast\nextract, celery seed, natural flavor.\nCONTAINS: CELERY. Made on shared lines with milk.\nDo not heat in the can. Pour into a pan and warm\nslowly for 4 minutes.\n\nNutrition Facts\nServing size cup (240 g)\nCalones 150\nTotal Fat 2 g\nSodium 470 mg\nTotal Carbohydrate 18 g\nProtein 3 g"
+   "missed": [],
+   "text": "Willow Bend\nChicken Broth\n\nv Bend\nken Broth\n\nINGREDIENTS: Chicken stock, sea salt, cane sugar, yeast\nextract, celery seed, natural flavor.\nCONTAINS: CELERY. Made on shared lines with milk.\nDo not heat in the can. Pour into a pan and warm\nslowly for 4 minutes.\n\nNutrition Facts\nServing size 1 cup (240 g)\nCalories 150\nTotal Fat 2 g\nSodium 470 mg\nTotal Carbohydrate 18 g\nProtein 3 g"
   },
   {
    "id": "can-25",
    "words": 35,
-   "read": 34,
+   "read": 35,
    "nameWords": 5,
    "name": 5,
    "sideWords": 6,
    "side": 6,
-   "said": 45,
-   "doubted": 0,
+   "said": 46,
+   "doubted": 1,
    "wrong": 0,
    "wrongUnmarked": [],
    "first": "Hilltop Pharmacy / WARFARIN 2.5 MG",
-   "missed": [
-    "Take 1 tablet by mouth every evening at the same time."
-   ],
-   "text": "Hilltop Pharmacy\nWARFARIN 2.5 MG\n\nTake tablet by mouth every evening at the same time.\nDo not take aspirin or ibuprofen with this medicine.\nReport any unusual bleeding or bruising right away.\nQty 30 Refills 2 Discard after 09/12/2027\n\nTAKE WITH FOOD\n\nMAY CAUSE DROWSINESS"
+   "missed": [],
+   "text": "Hilltop Pharmacy\nWARFARIN 2.5 MG\n\nTake 1 tablet by mouth every evening at the same time.\nDo not take aspirin or ibuprofen with this medicine.\nReport any unusual bleeding or bruising right away.\nQty 30 Refills 2 Discard after 09/12/2027\n\nTAKE WITH FOOD\n\nMAY CAUSE DROWSINESS"
   },
   {
    "id": "can-26",
@@ -60,9 +56,9 @@
    "nameWords": 4,
    "name": 4,
    "sideWords": 19,
-   "side": 16,
-   "said": 57,
-   "doubted": 7,
+   "side": 17,
+   "said": 58,
+   "doubted": 8,
    "wrong": 5,
    "wrongUnmarked": [
     "Faets",
@@ -75,7 +71,7 @@
     "Nutrition Facts",
     "Serving size 1 cup (240 g)"
    ],
-   "text": "Cedar Point\nPinto Beans\n\nINGREDIENTS: Pinto beans, water, onion, jalapens, salt.\nNaturally gluten free. 7 grams of fiber per servisig.\nMove leftovers to a covered bowl, chill, and eat\nwithin 4 days. Packed in Oregon.\n\nNutrition Faets\nServing size \u00e9up (240 g)\nCalories 170\nTotal Fat 2 g\nSodium 510 ing\nTotal Carbohydrate 18 g\nProtein 3 g"
+   "text": "Cedar Point\nPinto Beans\n\nINGREDIENTS: Pinto beans, water, onion, jalapens, salt.\nNaturally gluten free. 7 grams of fiber per servisig.\nMove leftovers to a covered bowl, chill, and eat\nwithin 4 days. Packed in Oregon.\n\nNutrition Faets\nServing size 1 \u00e9up (240 g)\nCalories 170\nTotal Fat 2 g\nSodium 510 ing\nTotal Carbohydrate 18 g\nProtein 3 g"
   },
   {
    "id": "can-27",
@@ -267,7 +263,7 @@
    "sideWords": 6,
    "side": 6,
    "said": 44,
-   "doubted": 1,
+   "doubted": 0,
    "wrong": 0,
    "wrongUnmarked": [],
    "first": "Riverside Rx / LEVOTHYROXINE 75 MCG",
@@ -277,37 +273,36 @@
   {
    "id": "can-38",
    "words": 36,
-   "read": 35,
+   "read": 36,
    "nameWords": 4,
    "name": 4,
    "sideWords": 19,
-   "side": 18,
-   "said": 61,
-   "doubted": 3,
+   "side": 19,
+   "said": 63,
+   "doubted": 5,
    "wrong": 0,
    "wrongUnmarked": [],
    "first": "Garden Row / Baby Formula",
-   "missed": [
-    "Mix 1 level scoop with 2 ounces of boiled, cooled water.",
-    "Serving size 1 cup (240 g)"
-   ],
-   "text": "Garden Row\nBaby Formula\n\nINGREDIENTS: Nonfat milk, lactose, vegetable oils, whey.\nMix level scoop with 2 ounces of boiled, cooled water.\nNever use a microwave. Throw away what is left in the\nbottle after 1 hour. CONTAINS: MILK, SOY.\n\nNutrition Facts\nServing size cup (240 g)\nCalories 110\nTotal Fat 2 g\nSodium 470 mg\nTotal Carbohydrate 18 g\nProtein 3 g"
+   "missed": [],
+   "text": "Garden Row\nBaby Formula\n\nINGREDIENTS: Nonfat milk, lactose, vegetable oils, whey.\nMix 1 level scoop with 2 ounces of boiled, cooled water.\nNever use a microwave. Throw away what is left in the\nbottle after 1 hour. CONTAINS: MILK, SOY.\n\nNutrition Facts\nServing size 1 cup (240 g)\nCalories 110\nTotal Fat 2 g\nSodium 470 mg\nTotal Carbohydrate 18 g\nProtein 3 g"
   },
   {
    "id": "can-39",
    "words": 37,
-   "read": 37,
+   "read": 36,
    "nameWords": 6,
    "name": 6,
    "sideWords": 6,
    "side": 6,
    "said": 49,
-   "doubted": 0,
-   "wrong": 0,
+   "doubted": 1,
+   "wrong": 1,
    "wrongUnmarked": [],
    "first": "Oak Avenue Rx / TRAMADOL 50 MG",
-   "missed": [],
-   "text": "Oak Avenue Rx\nTRAMADOL 50 MG\n\nTake 1 tablet every 8 hours only if you need it for pain.\nNo more than 3 tablets in 24 hours. Do not drive.\nThis medicine can be habit forming.\nQty 20 Refills 0 Discard after 07/08/2027\n\nTAKE WITH FOOD\n\nMAY CAUSE DROWSINESS"
+   "missed": [
+    "Take 1 tablet every 8 hours only if you need it for pain."
+   ],
+   "text": "Oak Avenue Rx\nTRAMADOL 50 MG\n\nTake 11 tablet every 8 hours only if you need it for pain.\nNo more than 3 tablets in 24 hours. Do not drive.\nThis medicine can be habit forming.\nQty 20 Refills 0 Discard after 07/08/2027\n\nTAKE WITH FOOD\n\nMAY CAUSE DROWSINESS"
   },
   {
    "id": "can-40",

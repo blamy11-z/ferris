@@ -47,7 +47,8 @@ export function words(data, at) {
   return all.filter((w, i) => !all.some((o, j) => j !== i && over(o, w) > 0.55 && (o.conf > w.conf || (o.conf === w.conf && j < i))));
 }
 
-const plain = (t) => t.toLowerCase().replace(/[^a-z0-9%]+/g, ""), letters = (t) => (t.match(/[A-Za-z0-9%]/g) ?? []).length;
+// In a number the point, comma, slash and dash carry meaning: 2.5 is not 25, 1/2 is not 12. In a word they do not.
+const plain = (t) => (/\d/.test(t) ? t.toLowerCase().replace(/^[^a-z0-9.]+|[^a-z0-9%]+$/g, "").replace(/[^a-z0-9%.,/-]+/g, "") : t.toLowerCase().replace(/[^a-z0-9%]+/g, "")), digit = (t) => /\d/.test(t), letters = (t) => (t.match(/[A-Za-z0-9%]/g) ?? []).length;
 const over = (a, b) => { const x = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), y = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0); return x > 0 && y > 0 ? (x * y) / Math.min((a.x1 - a.x0) * (a.y1 - a.y0), (b.x1 - b.x0) * (b.y1 - b.y0)) : 0; };
 const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
 
@@ -55,7 +56,7 @@ const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
 export function agree(large, small) {
   const out = [], used = new Set();
   for (const s of small) {
-    const parts = large.filter((l) => over(l, s) > 0.5 && !used.has(l)); if (!parts.length) { if (s.conf >= 85 && letters(s.text) > 1) out.push({ ...s, line: null, sure: false }); continue; }
+    const parts = large.filter((l) => over(l, s) > 0.5 && !used.has(l)); if (!parts.length) { if (digit(s.text) ? s.conf >= 40 : s.conf >= 85 && letters(s.text) > 1) out.push({ ...s, line: null, sure: false }); continue; }
     const joined = parts.map((p) => p.text).join(""), low = Math.min(...parts.map((p) => p.conf)), same = plain(joined) === plain(s.text);
     // A big word that fell to pieces in the large reading is whole in the small one.
     if (parts.length > 1 && s.conf >= 70 && (same || s.conf > low)) { for (const p of parts) used.add(p); out.push({ ...s, line: parts[0].line, conf: Math.max(s.conf, low), sure: same || s.conf >= 90 }); continue; }
@@ -68,7 +69,7 @@ export function agree(large, small) {
 /** Letters that stand closer than any space belong to one word; a number stuck to a word does not. */
 function tidy(row, h) {
   const out = []; for (const w of row) { const e = out.at(-1); if (e && w.x0 < e.x1 - h * 0.35) { if (letters(w.text) > letters(e.text)) out[out.length - 1] = { ...w, sure: false }; else e.sure = false; continue; } // the same print, read twice
-    if (e && w.x0 - e.x1 < h * 0.09 && /[A-Za-z0-9]$/.test(e.text) && /^[A-Za-z0-9]/.test(w.text)) { e.text += w.text; e.x1 = w.x1; e.y0 = Math.min(e.y0, w.y0); e.y1 = Math.max(e.y1, w.y1); e.conf = Math.min(e.conf, w.conf); e.sure = e.conf >= 85; } else out.push({ ...w }); }
+    if (e && w.x0 - e.x1 < h * 0.09 && /[A-Za-z0-9]$/.test(e.text) && /^[A-Za-z0-9]/.test(w.text)) { e.text += w.text; e.x1 = w.x1; e.y0 = Math.min(e.y0, w.y0); e.y1 = Math.max(e.y1, w.y1); e.conf = Math.min(e.conf, w.conf); e.sure = e.sure && w.sure && e.conf >= 85; } else out.push({ ...w }); }
   for (const w of out) w.text = w.text.replace(/^([A-Za-z]{2,})(\d)/, "$1 $2"); return out;
 }
 
@@ -97,7 +98,7 @@ export function check(second, first) {
     if (same) return { ...w, conf: Math.max(w.conf, ...parts.map((p) => p.conf)), sure: number ? Math.min(w.conf, ...parts.map((p) => p.conf)) >= 80 : Math.max(w.conf, ...parts.map((p) => p.conf)) >= 60 }; // a wrong number is worse than a wrong word
     const f = parts.length === 1 && parts[0].conf > w.conf + 25 ? { ...parts[0], line: w.line } : w; return { ...f, sure: !number && f.conf >= 92 && letters(f.text) > 2 };
   });
-  for (const f of first) if (!seen.has(f) && f.conf >= 85 && letters(f.text) > 1) out.push({ ...f, line: null, sure: false });
+  for (const f of first) if (!seen.has(f) && (digit(f.text) ? f.conf >= 40 : f.conf >= 85 && letters(f.text) > 1)) out.push({ ...f, line: null, sure: false });
   return out;
 }
 
