@@ -13,11 +13,12 @@ their medication labels, even though 80% used an optical aid.
 Open the site, press **Scan a bottle**, then **Try the sample bottle**. No camera is needed. The sample is a drawn film of an
 invented prescription. With a real bottle: stand it upright, fill about half the picture with it and turn it slowly in one place.
 
-Everything runs in the browser. No picture, word or number leaves the device, and there is no account and no server.
+Everything runs in the browser. No picture, word or number leaves the device, and there is no account and no server. On a computer,
+reading your own bottle aloud downloads a voice of about 120 MB once, from this same site. A phone uses its own voice.
 
 ```
 npm install
-npm run dev      # the page
+npm run dev      # the page (the first run fetches the voice model and checks its SHA-256)
 npm test         # the tests
 npm run build    # the finished site in dist/
 ```
@@ -37,6 +38,9 @@ npm run build    # the finished site in dist/
 7. **Read it twice.** Tesseract reads the strip and then every part of it on its own. A word is trusted when both readings
    agree. A number has to pass a stricter test. Everything else is marked "not sure", on the screen and in the voice
    (`src/core/read.js`).
+8. **Say it.** "10 MG" is said as "10 milligrams" and "Rx 4471902" digit by digit. How to take the medicine comes first, the
+   address and the numbers last, and a warning printed on two lines is said in one breath (`src/core/spoken.js`). The
+   sentences Ferris knows beforehand are recordings, so help comes at once (`src/ui/voice.js`).
 
 Steps 1 to 6 and all of the logic around the reader were written for this project, in plain JavaScript without a vision library.
 
@@ -65,6 +69,10 @@ on the device, that says which words it is not sure of.
 ## Built with
 
 - [Tesseract.js](https://github.com/naptha/tesseract.js) and its English data (Apache-2.0), served from this site
+- [Kokoro-82M](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) (Apache-2.0), the voice, an AI speech model, run with
+  [kokoro-js](https://github.com/hexgrad/kokoro), [Transformers.js](https://github.com/huggingface/transformers.js) (both
+  Apache-2.0) and [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT)
+- [phonemizer](https://github.com/xenova/phonemizer.js) (Apache-2.0), which contains [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (GPL-3.0)
 - [Vite](https://vite.dev) (MIT)
 - Atkinson Hyperlegible Next, a typeface the Braille Institute made for people with low vision, and Arimo (both SIL OFL 1.1)
 - [three.js](https://threejs.org), three-gpu-pathtracer and three-mesh-bvh (MIT), to draw the bottle on the page once, in advance
