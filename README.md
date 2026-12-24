@@ -46,11 +46,28 @@ Steps 1 to 6 and all of the logic around the reader were written for this projec
 
 ## Tests
 
-NUMBERS
+<!-- numbers -->
+| 24 drawn bottles Ferris had never seen | Words read correctly | |
+|---|---|---|
+| The best single still of each film | 578 of 1,389 | 41.6% |
+| 12 stills all the way round, read one by one | 1,199 of 1,389 | 86.3% |
+| **One turn, laid flat by Ferris** | 1,367 of 1,389 | 98.4% |
+| The flat drawing itself, as a ceiling for the text reader | 1,321 of 1,389 | 95.1% |
+| One turn, print at half the size | 1,316 of 1,572 | 83.7% |
+
+Ferris spoke 1,379 words from these labels and marked 32 of them as unsure. 8 were wrong: 6 of those were marked, 2 were not.
+<!-- /numbers -->
+
+The films are drawn by `eval/make_vials.py`, with shake, glare, noise and an unknown distance to the camera, and print in the
+[average sizes measured on 85 real pharmacy labels](https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/412983).
+The stills come from the same films and go through the same text reader, so a sharper photo could do better than they do here.
+**Ferris has not been measured on bottles from a real pharmacy yet, or by people with low vision.**
+
+`node eval/numbers.mjs` adds the table up again from `results/`. The raw answer for every bottle is in there.
 
 ## What it cannot do
 
-- Clear glass with the print on the inside. It failed on all 14 museum films we tried, from the
+- Clear glass with the print on the inside. It failed on all 14 museum films I tried, from the
   [ReVILE](https://doi.org/10.5281/zenodo.3727644) collection, because the far side shows through and moves the other way.
 - Boxes, tubes, blister packs and handwriting.
 - Languages other than English.
@@ -59,11 +76,11 @@ NUMBERS
 
 ## Others who worked on this
 
-Flattening a label from a turning object is not a new idea. We found these while working and did not use their code:
+Flattening a label from a turning object is not a new idea. I found these while working and did not use their code:
 [spin-scan](https://github.com/adamplabarge/spin-scan), [ProofRead](https://github.com/shoyu-ramen/ProofRead),
 [Bottle-OCR](https://github.com/12buntu/Bottle-OCR), [cylinder-camera](https://github.com/tylevnovik/cylinder-camera),
 [LabelUnwrapper](https://github.com/marurup/LabelUnwrapper). [ScripTalk](https://www.envisionamerica.com/scriptalk) puts a
-talking tag on the bottle, but the pharmacy has to do it. What we have not found elsewhere is the whole thing in one web page,
+talking tag on the bottle, but the pharmacy has to do it. What I have not found elsewhere is the whole thing in one web page,
 on the device, that says which words it is not sure of.
 
 ## Built with

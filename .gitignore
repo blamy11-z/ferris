@@ -9,3 +9,4 @@ media/*.mp4
 public/reader
 __pycache__
 public/voice
+video/
