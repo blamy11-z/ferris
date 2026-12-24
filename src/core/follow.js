@@ -68,6 +68,10 @@ export class Follower {
     this.at = at; this.count++; this.paint(this.print(img, at), at);
     return { ...at, fit, held };
   }
+  /** Goes back to an earlier frame, to follow the turn the other way from there. */
+  rewind(img, pose, speed) { this.at = { angle: pose.angle, lift: pose.lift, roll: pose.roll }; this.speed = speed; this.before = { f: this.print(img, this.at), start: Math.round(this.start(pose.angle)) }; }
+  /** How much print this frame shows. */
+  richness(img) { const f = this.print(img, { lift: 0, roll: 0 }); let s = 0; for (let i = 0; i < f.length; i += 3) s += Math.min(60, Math.abs(f[i])); return s; }
   paint(f, at) {
     const { cols, rows, scale, sum, weight, wide } = this, begin = this.start(at.angle); this.before = { f, start: Math.round(begin) };
     for (let c = 1; c < cols - 1; c++) {
@@ -81,14 +85,19 @@ export class Follower {
     const { rows, scale, sum, weight, wide } = this, seen = (x) => weight[(rows >> 1) * wide + x] > 0.4; let a = 0, b = wide - 1; while (a < b && !seen(a)) a++; while (b > a && !seen(b)) b--;
     const full = 2 * Math.PI * scale; let best = { score: -1, turn: 0 }; if (b - a < full * 0.8) return { ...best, from: a, to: b };
     const strip = (x0, n) => { const o = new Float32Array(n * rows); for (let r = 0; r < rows; r++) for (let c = 0; c < n; c++) { const i = r * wide + x0 + c; o[r * n + c] = weight[i] > 1e-3 ? sum[i] / weight[i] : 0; } return o; };
-    const first = Math.round(full * 0.76), last = Math.min(Math.round(full * 1.3), Math.floor(b - a - 0.12 * scale)), found = [];
+    const first = Math.round(full * 0.76), last = Math.min(Math.round(full * 1.3), Math.floor(b - a - 0.2 * scale)), found = [];
     for (let gap = first; gap <= last; gap++) {
       const n = Math.min(b - a - gap, Math.round(1.1 * scale)), A = strip(a, n), B = strip(a + gap, n); let s = -1;
-      for (const dy of [0, -3, 3, -6, 6]) s = Math.max(s, likeness(A, B, n, rows, 0, dy, 3));
-      found.push(s * Math.min(1, 0.7 + (0.3 * n) / (0.5 * scale))); // a longer overlap is better proof
+      for (let dy = -12; dy <= 12; dy += 2) s = Math.max(s, likeness(A, B, n, rows, 0, dy, 3));
+      found.push(s * Math.min(1, 0.45 + (0.55 * n) / (0.6 * scale))); // a longer overlap is better proof
     }
     // Only a true peak counts: a best value at the very edge of the search is a coincidence, not a full turn.
     for (let i = 2; i < found.length - 2; i++) if (found[i] > best.score && found[i] >= found[i - 1] && found[i] >= found[i + 1] && found[i] - Math.min(...found.slice(Math.max(0, i - 8), i + 9)) > 0.15) best = { score: found[i], turn: (first + i) / scale };
+    if (best.score > 0) { // how much higher or lower the print sits one turn later
+      const gap = Math.round(best.turn * scale), n = Math.min(b - a - gap, Math.round(1.1 * scale)), A = strip(a, n), B = strip(a + gap, n); let top = -2, at = 0;
+      for (let dy = -14; dy <= 14; dy++) { const s = likeness(A, B, n, rows, 0, dy, 2); if (s > top) { top = s; at = dy; } }
+      best.lift = (at + peak(likeness(A, B, n, rows, 0, at - 1, 2), top, likeness(A, B, n, rows, 0, at + 1, 2))) / scale;
+    }
     return { ...best, from: a, to: b };
   }
 }

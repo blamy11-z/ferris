@@ -37,14 +37,24 @@ export function scan(frames, W, H, opts = {}) {
   const guess = opts.guess ? scaled(opts.guess, 1 / by) : findMoving(some, w, h);
   const mask = changing(some, w, h), live = small.map((f) => only(f, mask));
   const gap = Math.max(1, Math.round(small.length / 50)), at = [0.12, 0.3, 0.48, 0.66, 0.84].map((q) => Math.floor(q * (small.length - gap - 1)));
-  let g = calibrate(at.map((i) => [live[i], live[i + gap]]), live.filter((_, i) => i % Math.ceil(live.length / 24) === 0), w, h, guess), poses, loop;
+  let g = calibrate(at.map((i) => [live[i], live[i + gap]]), live.filter((_, i) => i % Math.ceil(live.length / 24) === 0), w, h, guess), poses, loop, best = null;
   const sample = small.filter((_, i) => i % Math.ceil(small.length / 50) === 0);
   for (let pass = 0; pass < 4; pass++) {
-    const f = new Follower(g, w, h, sample, { speed: g.step / gap }); poses = small.map((img) => f.add(img)); loop = f.loop();
+    const f = new Follower(g, w, h, sample, { speed: g.step / gap }); loop = null;
+    // Begin where there is plenty of print to hold on to, follow to the end, then go back for the frames before it.
+    let begin = 0, most = 0; for (let i = 0; i < small.length * 0.25; i += 2) { const v = f.richness(small[i]); if (v > most * 1.05) { most = v; begin = i; } }
+    poses = new Array(small.length); for (let i = begin; i < small.length; i++) poses[i] = f.add(small[i]);
+    if (begin) { const next = Math.min(begin + 3, small.length - 1); f.rewind(small[begin], poses[begin], -(poses[next].angle - poses[begin].angle) / (next - begin)); for (let i = begin - 1; i >= 0; i--) poses[i] = f.add(small[i]); }
+    loop = f.loop(); opts.log?.({ pass, d: g.d, R: g.R, density: g.R * Math.sqrt((g.d + 1) / (g.d - 1)), turn: (loop.turn * 180) / Math.PI, score: loop.score, fit: poses.reduce((a, p) => a + p.fit, 0) / poses.length, span: ((poses.at(-1).angle - poses[0].angle) * 180) / Math.PI, begin, step: g.step });
     // One whole turn must measure 360 degrees. If it does not, the can is wider or narrower than thought.
-    const off = loop.turn / (2 * Math.PI); if (loop.score < 0.5 || Math.abs(off - 1) < 0.012) break;
+    const off = loop.turn / (2 * Math.PI), miss = loop.score > 0.3 ? Math.abs(off - 1) + (loop.score < 0.5 ? 0.1 : 0) : 1;
+    if (!best || miss < best.miss) best = { miss, g, poses, loop };
+    if (loop.score <= 0.3 || miss < 0.012) break;
     g = rescale(g, off);
   }
+  ({ g, poses, loop } = best);
+  // The hand drifts up or down during the turn. The label must meet itself at the same height, so the drift is spread out evenly.
+  if (loop.score >= 0.5) poses = poses.map((p) => ({ ...p, lift: p.lift + (loop.lift * p.angle) / loop.turn }));
   const G = scaled(g, by), angles = poses.map((p) => p.angle), span = Math.max(...angles) - Math.min(...angles);
   const strip = new Strip(G, W, H, { turns: (2 * span) / (2 * Math.PI) + 0.4 }); poses.forEach((p, i) => strip.paint(frames[i], p.angle, p.lift, p.roll));
   return { g: G, guess: scaled(guess, by), poses, loop, strip, spanDeg: (span * 180) / Math.PI, turnDeg: (loop.turn * 180) / Math.PI, held: poses.filter((p) => p.held).length / poses.length };

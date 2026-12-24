@@ -117,7 +117,7 @@ export function calibrate(pairs, some, W, H, guess) {
       // The can is turning, so "nothing moved" is never the answer: that would be its outline or the room.
       const m = slide(A, B, cols, rows, -16, 16, 1, 2, 2); sum += m.score; moves.push(m);
     }
-    return sum / pairs.length;
+    return sum / pairs.length - 0.006 * Math.abs(g.d - 6.5); // a phone is held some 6 radii away; stray from that only for a reason
   };
   let g = { cx: guess.cx, R: guess.R, d: 6, y0: (guess.top + guess.bottom) / 2 }, best = score(g);
   const tall = guess.bottom - guess.top;
