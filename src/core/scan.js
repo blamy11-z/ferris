@@ -30,21 +30,27 @@ export function changing(some, w, h, block = 8, least = 6) {
 /** Hides (-1) every pixel that belongs to the room. */
 export function only(img, mask) { const o = new Float32Array(img); for (let i = 0; i < o.length; i++) if (!mask[i]) o[i] = -1; return o; }
 
-/** Whole recorded turn -> flat label. `frames` are RGBA pictures. */
+/** Steps between pictures from their times in milliseconds: 1 is the usual fifteenth of a second. Without times every step is 1. */
+export const steps = (times, n) => Array.from({ length: n }, (_, i) => (times && i ? Math.max(0.2, Math.min(24, (times[i] - times[i - 1]) / STEP)) : 1));
+export const STEP = 1000 / 15;
+const usual = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
+
+/** Whole recorded turn -> flat label. `frames` are RGBA pictures; `times`, if known, is when each was taken. */
 export function scan(frames, W, H, opts = {}) {
-  const by = Math.max(1, Math.round(Math.max(W, H) / 450)), small = frames.map((f) => grey(f, W, H, by)), w = (W / by) | 0, h = (H / by) | 0;
+  const by = Math.max(1, Math.round(Math.max(W, H) / 450)), small = opts.small ?? frames.map((f) => grey(f, W, H, by)), w = (W / by) | 0, h = (H / by) | 0;
   const every = Math.max(1, Math.floor(small.length / 14)), some = small.filter((_, i) => i % every === 0);
   const guess = opts.guess ? scaled(opts.guess, 1 / by) : findMoving(some, w, h);
   const mask = changing(some, w, h), live = small.map((f) => only(f, mask));
   const gap = Math.max(1, Math.round(small.length / 50)), at = [0.12, 0.3, 0.48, 0.66, 0.84].map((q) => Math.floor(q * (small.length - gap - 1)));
+  const pace = steps(opts.times, small.length);
   let g = calibrate(at.map((i) => [live[i], live[i + gap]]), live.filter((_, i) => i % Math.ceil(live.length / 24) === 0), w, h, guess), poses, loop, best = null;
   const sample = small.filter((_, i) => i % Math.ceil(small.length / 50) === 0);
   for (let pass = 0; pass < 4; pass++) {
-    const f = new Follower(g, w, h, sample, { speed: g.step / gap }); loop = null;
+    const f = new Follower(g, w, h, sample, { speed: g.step / gap / usual(pace) }); loop = null;
     // Begin where there is plenty of print to hold on to, follow to the end, then go back for the frames before it.
     let begin = 0, most = 0; for (let i = 0; i < small.length * 0.25; i += 2) { const v = f.richness(small[i]); if (v > most * 1.05) { most = v; begin = i; } }
-    poses = new Array(small.length); for (let i = begin; i < small.length; i++) poses[i] = f.add(small[i]);
-    if (begin) { const next = Math.min(begin + 3, small.length - 1); f.rewind(small[begin], poses[begin], -(poses[next].angle - poses[begin].angle) / (next - begin)); for (let i = begin - 1; i >= 0; i--) poses[i] = f.add(small[i]); }
+    poses = new Array(small.length); for (let i = begin; i < small.length; i++) poses[i] = f.add(small[i], pace[i]);
+    if (begin) { const next = Math.min(begin + 3, small.length - 1); f.rewind(small[begin], poses[begin], -(poses[next].angle - poses[begin].angle) / pace.slice(begin + 1, next + 1).reduce((a, b) => a + b, 0)); for (let i = begin - 1; i >= 0; i--) poses[i] = f.add(small[i], pace[i + 1]); }
     loop = f.loop(); opts.log?.({ pass, d: g.d, R: g.R, density: g.R * Math.sqrt((g.d + 1) / (g.d - 1)), turn: (loop.turn * 180) / Math.PI, score: loop.score, fit: poses.reduce((a, p) => a + p.fit, 0) / poses.length, span: ((poses.at(-1).angle - poses[0].angle) * 180) / Math.PI, begin, step: g.step });
     // One whole turn must measure 360 degrees. If it does not, the can is wider or narrower than thought.
     const off = loop.turn / (2 * Math.PI), miss = loop.score > 0.3 ? Math.abs(off - 1) + (loop.score < 0.5 ? 0.1 : 0) : 1;

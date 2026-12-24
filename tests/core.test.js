@@ -23,3 +23,11 @@ test("the live version finds the can, stops by itself and says nothing was wrong
 });
 test("a can that is not turned is never called a label", () => { const still = film({ turn: 0, frames: 50 }), live = new Live(still.W, still.H); let s; for (const f of still.frames) s = live.add(f); assert.notEqual(s.phase, "closed"); });
 test("a dark room is said out loud", () => { const live = new Live(can.W, can.H); assert.equal(live.add(new Uint8Array(can.W * can.H * 4)).say, "dark"); });
+test("a camera that skips pictures is followed by its clock", () => {
+  const holes = (i) => (i > 40 && i < 46) || (i > 70 && i < 80) || i % 9 === 4, keep = can.frames.map((_, i) => i).filter((i) => !holes(i)), l = new Live(can.W, can.H); for (const i of keep) if (l.add(can.frames[i], (i * 1000) / 15).phase === "closed") break;
+  const r = l.finish(); assert.ok(r.closed, `turn ${r.scan.turnDeg}`); assert.equal(r.degrees, 360); assert.ok(r.held > 0.9, `held ${r.held}`);
+});
+test("a very slow turn is thinned out, not cut short", () => {
+  const slow = film({ turn: 420, frames: 200 }), l = new Live(slow.W, slow.H, { most: 120 }); let s; slow.frames.forEach((f, i) => { if (l.phase !== "closed") s = l.add(f, (i * 1000) / 15); }); assert.equal(l.thin, 1); assert.ok(l.frames.length <= 135, String(l.frames.length)); assert.equal(s.full, false);
+  const r = l.finish(); assert.ok(r.closed, `turn ${r.scan.turnDeg}`); assert.equal(r.degrees, 360);
+});

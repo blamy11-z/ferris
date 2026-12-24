@@ -9,9 +9,10 @@ export class Strip {
     this.rows = Math.round((this.h1 - this.h0) * scale); this.cols = Math.round(turns * 2 * Math.PI * scale); this.zero = this.cols >> 1;
     this.sum = new Float32Array(this.cols * this.rows * 3); this.weight = new Float32Array(this.cols * this.rows); this.seen = new Float32Array(this.cols);
   }
-  /** rgba: Uint8 picture. angle and lift come from the tracker. */
-  paint(rgba, angle, lift = 0, roll = 0) {
-    const { g, W, H, scale, rows, cols, sum, weight, focus } = this, F = g.R * Math.sqrt(g.d * g.d - 1), view = focus * 2.6, sin = Math.sin(roll), cos = Math.cos(roll);
+  /** rgba: Uint8 picture, or a piece of it as { data, x, y, w, h }. angle and lift come from the tracker. */
+  paint(from0, angle, lift = 0, roll = 0) {
+    const piece = from0.data ? from0 : { data: from0, x: 0, y: 0, w: this.W, h: this.H }, rgba = piece.data, W = piece.w, H = piece.h, g = { ...this.g, cx: this.g.cx - piece.x, y0: this.g.y0 - piece.y };
+    const { scale, rows, cols, sum, weight, focus } = this, F = g.R * Math.sqrt(g.d * g.d - 1), view = focus * 2.6, sin = Math.sin(roll), cos = Math.cos(roll);
     const from = Math.max(0, Math.ceil(this.zero + (angle - view) * scale)), to = Math.min(cols - 1, Math.floor(this.zero + (angle + view) * scale));
     for (let c = from; c <= to; c++) {
       const p = (c - this.zero) / scale - angle, k = F / (g.d - Math.cos(p)), X = k * Math.sin(p), near = Math.exp(-((p / focus) ** 2));

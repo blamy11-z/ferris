@@ -35,9 +35,10 @@ export class Follower {
   print(img, pose) { return without(flattenLight(this.sample(img, pose), this.cols, this.rows, this.light), this.fixed); }
   start(angle) { return this.zero + (angle - VIEW) * this.scale; }
 
-  add(img) {
+  /** `gap`: time since the picture before, in usual steps. A camera that skipped some pictures has turned further than one step. */
+  add(img, gap = 1) {
     const { cols, rows, tall, scale, sum, weight, wide } = this, first = this.count === 0;
-    let at = { angle: this.at.angle + this.speed, lift: this.at.lift * 0.99, roll: this.at.roll * 0.85 }, fit = first ? 1 : 0, sureOf = 0;
+    let at = { angle: this.at.angle + this.speed * gap, lift: this.at.lift * 0.99, roll: this.at.roll * 0.85 }, fit = first ? 1 : 0, sureOf = 0;
     for (let turn = 0; turn < 2 && !first; turn++) {
       const f = this.print(img, at), begin = this.start(at.angle), c0 = Math.round(begin), off = begin - c0, m = new Float32Array(cols * rows), slip = c0 - this.before.start;
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
@@ -60,12 +61,12 @@ export class Follower {
       if (!good) break;
       // Tilt is held close to zero (a ridge of 0.15) so that two bands that disagree cannot swing the label round.
       const cx = sx / sw, cr = sr / sw, tilt = good > 1 ? (sxr / sw - cx * cr) / (srr / sw - cr * cr + 0.15) : 0;
-      const next = at.angle + (cx - tilt * cr) / scale, change = Math.abs(next - this.at.angle - this.speed);
-      if (this.count > 5 && change > 0.014 + 0.4 * Math.abs(this.speed)) { sureOf = 0; break; } // a hand does not stop dead between two frames
+      const next = at.angle + (cx - tilt * cr) / scale, change = Math.abs(next - this.at.angle - this.speed * gap);
+      if (this.count > 5 && change > (0.014 + 0.4 * Math.abs(this.speed)) * Math.max(1, gap)) { sureOf = 0; break; } // a hand does not stop dead between two frames
       at = { angle: next, lift: at.lift + sy / sw / scale, roll: Math.max(-0.045, Math.min(0.045, at.roll + tilt / scale)) };
     }
     const held = first || sureOf > 0; // false over a blank stretch: the can is assumed to keep its speed
-    if (held && !first) this.speed = 0.5 * this.speed + 0.5 * (at.angle - this.at.angle);
+    if (held && !first) this.speed = 0.5 * this.speed + (0.5 * (at.angle - this.at.angle)) / gap;
     this.at = at; this.count++; this.paint(this.print(img, at), at);
     return { ...at, fit, held };
   }

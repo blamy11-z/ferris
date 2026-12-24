@@ -128,14 +128,19 @@ export function check(second, first) {
 
 /** `see(picture, one)` hands a picture to the reader; `one` says it holds a single block of print. */
 export async function read(label, see) {
-  const page = clean(label), look = async (by, box, one, from = page) => { const p = piece(from, by, box); return words(await see(p, one), p); }, plain = agree(await look(1.5), await look(0.75)), even = flatten(label), third = piece(even, Math.min(2.4, 4400 / label.width));
-  const better = (w) => plain.every((o) => over(o, w) <= 0.3 || w.conf > o.conf + 20), extra = words(await see(third, false), third).filter(better).map((w) => ({ ...w, line: `f${w.line}`, sure: false, flat: true })), first = [...plain.filter((o) => !extra.some((w) => over(o, w) > 0.3)), ...extra], rough = panels(first, label.width, label.paper), done = [];
-  for (const p of rough) {
+  const page = clean(label), look = async (by, box, one, from = page) => { const p = piece(from, by, box); return words(await see(p, one), p); }, even = flatten(label), third = piece(even, Math.min(2.4, 4400 / label.width)), [big, less, colours] = await Promise.all([look(1.5), look(0.75), see(third, false)]), plain = agree(big, less);
+  const better = (w) => plain.every((o) => over(o, w) <= 0.3 || w.conf > o.conf + 20), extra = words(colours, third).filter(better).map((w) => ({ ...w, line: `f${w.line}`, sure: false, flat: true })), first = [...plain.filter((o) => !extra.some((w) => over(o, w) > 0.3)), ...extra], rough = panels(first, label.width, label.paper);
+  const looked = await Promise.all(rough.map(async (p) => {
     const h = middle(p.lines.flatMap((l) => l.words.map(() => l.h))), pad = h * 0.7, box = { x0: p.x0 - pad, y0: p.y0 - pad, x1: p.x1 + pad, y1: p.y1 + pad }, inside = first.filter((w) => p.lines.some((l) => l.words.some((q) => over(q, w) > 0.5)));
-    done.push(...check(await look(Math.max(0.5, Math.min(4, 38 / h)), box, true, inside.filter((w) => w.flat).length * 2 > inside.length ? even : page), inside).map((w) => ({ ...w, line: w.line == null ? null : `p-${p.x0 | 0}-${p.y0 | 0}-${w.line}` })));
-  }
+    return check(await look(Math.max(0.5, Math.min(4, 38 / h)), box, true, inside.filter((w) => w.flat).length * 2 > inside.length ? even : page), inside).map((w) => ({ ...w, line: w.line == null ? null : `p-${p.x0 | 0}-${p.y0 | 0}-${w.line}` }));
+  })); const done = looked.flat();
   const key = new Map(); for (const w of done) if (w.line != null) { const k = w.line.split("-").slice(1).join("-"); if (!key.has(k)) key.set(k, key.size); w.line = key.get(k); }
   const once = done.filter((w, i) => !done.some((o, j) => j !== i && over(o, w) > 0.55 && (o.conf > w.conf || (o.conf === w.conf && j < i)))), all = panels(once, label.width, label.paper), every = all.flatMap((p) => p.lines.flatMap((l) => l.words));
   return { panels: all, words: every.length, doubted: every.filter((w) => !w.sure).length };
+}
+/** Lines that belong together: the same size and close under each other. A warning on two lines is one warning, and must never be said by half. */
+export function groups(panel, loose = 1.1) {
+  const out = []; for (const l of panel.lines) { const e = out.at(-1)?.at(-1), h = e && Math.min(e.h, l.h); if (e && l.y0 - e.y1 < h * loose && Math.max(e.h, l.h) < h * 1.4) out.at(-1).push(l); else out.push([l]); }
+  return out;
 }
 export const text = (r) => r.panels.map((p) => p.lines.map((l) => l.words.map((w) => w.text).join(" ")).join("\n")).join("\n\n");

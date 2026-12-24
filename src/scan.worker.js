@@ -5,7 +5,7 @@ onmessage = ({ data }) => {
   if (data.type === "start") { live = new Live(data.W, data.H, data.most ? { most: data.most } : {}); last = 0; return postMessage({ type: "ready" }); }
   if (!live) return;
   if (data.type === "frame") {
-    const s = live.add(new Uint8ClampedArray(data.buffer)); let strip = null;
+    const s = live.add(new Uint8ClampedArray(data.buffer), data.time); let strip = null;
     if (live.phase !== "look" && live.frames.length - last >= 3) { last = live.frames.length; const p = live.preview(); if (p && p.width > 2) strip = { data: p.data.buffer, width: p.width, height: p.height }; }
     postMessage({ type: "status", ...s, strip }, strip ? [strip.data] : []);
   }

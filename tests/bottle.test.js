@@ -1,4 +1,4 @@
-import test from "node:test"; import assert from "node:assert/strict"; import { cutLabel, meet, sheet } from "../src/core/cut.js"; import { flatten, panels, text, unrule } from "../src/core/read.js";
+import test from "node:test"; import assert from "node:assert/strict"; import { cutLabel, meet, sheet } from "../src/core/cut.js"; import { flatten, groups, panels, text, unrule } from "../src/core/read.js"; import { share } from "../src/core/share.js";
 const W = (text, x, y, h = 24, line = 0) => ({ text, conf: 96, line, x0: x, x1: x + text.length * h * 0.5, y0: y, y1: y + h, sure: true });
 const row = (t, x, y, h, line) => { let at = x; return t.split(" ").map((s) => { const w = W(s, at, y, h, line); at = w.x1 + h * 0.3; return w; }); };
 const one = (...ws) => panels(ws, 900)[0].lines[0].words;
@@ -31,4 +31,12 @@ test("90 that comes out as go is marked, plain short words are not", () => { ass
 test("a bottle label is read column by column from the edge of the paper", () => {
   const list = [...row("Pine Pharmacy", 30, 20, 40, 0), ...row("TAKE 1 TABLET", 30, 90, 30, 1), ...row("Store at room temperature", 520, 30, 18, 2), ...row("DO NOT DRIVE", 900, 40, 24, 3), ...row("AVOID ALCOHOL", 900, 240, 24, 4)];
   assert.equal(text({ panels: panels(list, 1300, true) }).replace(/\n+/g, " | "), "Pine Pharmacy | TAKE 1 TABLET | Store at room temperature | DO NOT DRIVE | AVOID ALCOHOL");
+});
+test("a warning on two lines stays one warning, and the sticker under it stays its own", () => {
+  const list = [...row("DO NOT TAKE", 900, 40, 24, 1), ...row("WITH ASPIRIN.", 900, 76, 24, 2), ...row("DO NOT CRUSH", 900, 160, 24, 3), ...row("OR CHEW.", 900, 196, 24, 4)], all = panels(list, 1300, true).flatMap((p) => groups(p)).map((g) => g.flatMap((l) => l.words).map((w) => w.text).join(" "));
+  assert.deepEqual(all, ["DO NOT TAKE WITH ASPIRIN.", "DO NOT CRUSH OR CHEW."]);
+});
+test("shared jobs never overlap on one worker, and answers keep their order", async () => {
+  const busy = new Set(), see = share(["a", "b"], async (w, n) => { assert.ok(!busy.has(w)); busy.add(w); await new Promise((r) => setTimeout(r, 6 - n)); busy.delete(w); if (n === 3) throw new Error("no"); return n * 2; });
+  const all = await Promise.allSettled([1, 2, 3, 4, 5].map((n) => see(n))); assert.deepEqual(all.map((x) => x.value ?? x.reason.message), [2, 4, "no", 8, 10]);
 });
