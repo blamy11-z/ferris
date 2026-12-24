@@ -99,6 +99,8 @@ export function panels(list, width, paper = false) {
   const own = new Map(); for (const w of [...list].sort((a, b) => a.x0 - b.x0)) if (w.line != null) own.set(w.line, [...(own.get(w.line) ?? []), w]);
   for (const row of own.values()) row.forEach((w, i) => { const e = row[i - 1], l = lines.at(-1); if (!e || w.x0 - e.x1 > Math.min(w.y1 - w.y0, e.y1 - e.y0) * 1.7 || Math.max(w.y1 - w.y0, l.h) > Math.min(w.y1 - w.y0, l.h) * 2.2 + 6) start(w); else add(l, w); });
   for (const w of list.filter((q) => q.line == null)) { const h = w.y1 - w.y0, mid = (w.y0 + w.y1) / 2, l = lines.find((q) => Math.abs((q.y0 + q.y1) / 2 - mid) < q.h * 0.4 && w.x0 - q.x1 < q.h * 1.2 && q.x0 - w.x1 < q.h * 1.2); if (l) { add(l, w); l.words.sort((a, b) => a.x0 - b.x0); } else if (h > 8) start(w); }
+  // One line can be found in halves by two different looks. Standing in one row with no more than a space between them, the halves are one line.
+  for (let i = 0; i < lines.length; i++) for (let j = 0; j < lines.length; j++) { const l = lines[i], m = lines[j]; if (i === j || !l || !m) continue; const h = Math.min(l.h, m.h), gap = m.x0 - l.x1; if (Math.max(l.h, m.h) > h * 1.4 || Math.abs((l.y0 + l.y1 - m.y0 - m.y1) / 2) > h * 0.35 || gap < -h * 0.2 || gap > h * 0.8) continue; for (const w of m.words) add(l, w); l.words.sort((a, b) => a.x0 - b.x0); lines.splice(j, 1); i = -1; break; }
   for (const l of lines) l.words = tidy(l.words, l.h);
   // Bars, drawings and dirt read as short, doubtful scraps; a line made only of those is not print.
   const print = lines.filter((l) => { const n = l.words.reduce((s, w) => s + letters(w.text), 0), c = l.words.reduce((s, w) => s + w.conf * letters(w.text), 0) / n; return c >= 55 && (n >= 3 || (c >= 88 && l.words.length > 1)); });

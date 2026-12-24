@@ -1,0 +1,4 @@
+// node eval/order.mjs CANS RESULT   are the printed lines said in one piece, in the printed order? A warning said by halves is worse than one that is missing.
+import { readFileSync } from "node:fs"; import { join } from "node:path"; import { words } from "./score.mjs"; const [cans, file] = process.argv.slice(2), truth = Object.fromEntries(JSON.parse(readFileSync(join(cans, "truth.json"))).map((r) => [r.id, r])); let whole = 0, all = 0, broken = [];
+for (const r of JSON.parse(readFileSync(file))) { const said = ` ${words(r.text).join(" ")} `; for (const l of truth[r.id].lines) { const w = words(l); if (w.length < 2 || !w.every((q) => said.includes(` ${q} `))) continue; all++; if (said.includes(` ${w.join(" ")} `)) whole++; else broken.push(`${r.id}: ${l}`); } } // only lines whose words were all read
+console.log(`${whole} of ${all} lines are said in one piece, in order`); for (const b of broken) console.log("  ", b);

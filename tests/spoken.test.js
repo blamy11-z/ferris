@@ -1,0 +1,24 @@
+import test from "node:test"; import assert from "node:assert/strict"; import { spoken } from "../src/core/spoken.js"; const is = (a, b) => test(a, () => assert.equal(spoken(a), b));
+is("TAKE 2 TABLETS BY MOUTH TWICE DAILY WITH FOOD", "take 2 tablets by mouth twice daily with food");
+is("SORVELIN 10 MG TABLET", "sorvelin 10 milligrams tablet");
+is("LEVOTHYROXINE 50 MCG", "levothyroxine 50 micrograms");
+is("TAKE 0.5 ML", "take 0.5 milliliters");
+is("TAKE 1 MG", "take 1 milligram");
+is("Rx 4471902 Dr. R. Pruitt", "prescription number 4 4 7 1 9 0 2 doctor R. Pruitt");
+is("214 Alder St, Dayton, OH 45402 (937) 555-0142", "214 Alder street, Dayton, Ohio 4 5 4 0 2 phone 9 3 7, 5 5 5, 0 1 4 2");
+is("Qty 120 Refills 2 Filled 12/02/26 Discard after 12/02/27", "quantity 120 Refills 2 Filled December 2, 2026 Discard after December 2, 2027");
+is("DO NOT TAKE WITH ASPIRIN.", "do not take with aspirin.");
+is("0 4471902 6", "0 4 4 7 1 9 0 2 6");
+test("an amount keeps every figure", () => { for (const t of ["TAKE 12 TABLETS", "TAKE 1 TABLET", "TAKE 1500 MG", "TAKE 2.5 MG", "MAX 8 TABS A DAY"]) assert.deepEqual(spoken(t).match(/[\d.]+/g), t.match(/[\d.]+/g)); });
+test("something that is no date stays as printed", () => assert.equal(spoken("Lot 13/45/99"), "Lot 13/45/99"));
+import { sentence } from "../src/core/spoken.js"; const row = (t, r, x = 0, far = 400, gaps = {}) => { let at = x; return t.split(" ").map((s, i) => { at += i ? gaps[i] ?? 8 : 0; const w = { text: s, sure: true, x0: at, x1: at + s.length * 10, y0: r * 30, y1: r * 30 + 17, row: r, far }; at = w.x1; return w; }); };
+test("a warning on two lines has no pause inside", () => { assert.equal(sentence([...row("DO NOT TAKE", 1), ...row("WITH ASPIRIN.", 2)]), "do not take with aspirin."); assert.equal(sentence([...row("DO NOT CRUSH", 1), ...row("OR CHEW.", 2)]), "do not crush or chew."); });
+test("an address, a number and a name are kept apart", () => assert.equal(sentence([...row("Rx 4471902", 1), ...row("JOAN WHITAKER", 2)]), "prescription number 4 4 7 1 9 0 2, joan whitaker"));
+test("a wide gap in a line is heard as a pause", () => assert.equal(sentence(row("Qty 120 Refills 2 Filled 12/02/26", 1, 0, 400, { 2: 20, 4: 20 })), "quantity 120, Refills 2, Filled December 2, 2026"));
+test("a doubtful word is said to be doubtful", () => { const w = row("TAKE 12 TABLET", 1); w[1].sure = false; assert.equal(sentence(w), "take 12, not sure, tablet"); });
+
+import { turns } from "../src/core/spoken.js"; const lines = (...ls) => ls.flatMap(([t, g], r) => row(t, r).map((w) => ({ ...w, group: g }))), said = (w) => turns(w).map((r) => r.text);
+test("how to take it comes before the address and the numbers, and nothing is left out", () => { const w = lines(["Alder Street Pharmacy", 1], ["214 Alder St, Dayton, OH 45402 (937) 555-0142", 2], ["Rx 4471902 Dr. R. Pruitt", 2], ["JOAN WHITAKER", 2], ["TAKE 2 TABLETS BY MOUTH", 3], ["TWICE DAILY WITH FOOD", 3], ["04471902 6", 4], ["DO NOT TAKE", 5], ["WITH ASPIRIN.", 5]);
+  assert.deepEqual(said(w).map((t) => t.split(" ").slice(0, 3).join(" ")), ["Alder Street Pharmacy", "joan whitaker", "take 2 tablets", "do not take", "214 Alder street,", "0 4 4"]); assert.equal(turns(w).flatMap((r) => r.list).length, w.length); });
+test("a phone number that belongs to a sentence stays in it", () => assert.equal(said(lines(["If you feel dizzy call", 1], ["(937) 555-0142 at once.", 1], ["Keep dry.", 2])).length, 2));
+test("a strength or an amount is never taken for a number to put last", () => assert.deepEqual(said(lines(["SORVELIN 10 MG TABLET", 1], ["TAKE 12 TABLETS", 2])), ["sorvelin 10 milligrams tablet", "take 12 tablets"]));

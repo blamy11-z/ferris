@@ -8,3 +8,4 @@ media/*.mp4
 .env*
 public/reader
 __pycache__
+public/voice

@@ -1,5 +1,5 @@
 // The numbers on the page come out of results/, so the page cannot say anything the tests did not.
-import { readFileSync, existsSync } from "node:fs"; const load = (f) => JSON.parse(readFileSync(new URL("../results/" + f, import.meta.url))), sum = (r, k) => r.reduce((s, x) => s + x[k], 0), n = (x) => x.toLocaleString("en-US"), esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+import { readFileSync, readdirSync, statSync, existsSync } from "node:fs"; const load = (f) => JSON.parse(readFileSync(new URL("../results/" + f, import.meta.url))), sum = (r, k) => r.reduce((s, x) => s + x[k], 0), n = (x) => x.toLocaleString("en-US"), esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 export function tests() {
   const us = load("vials-words-real.json"), them = load("vials-photos.json"), all = sum(us, "words"), pc = (x) => Math.round((100 * x) / all), bar = (name, x, own) => `<div${own ? ' class="us"' : ""}><dt>${name}</dt><dd><i style="--v:${(x / all).toFixed(4)}"></i><b>${pc(x)}%</b></dd></div>`;
   const small = load("vials-words.json"), miss = sum(us, "wrong"), loose = us.reduce((s, r) => s + r.wrongUnmarked.length, 0);
@@ -18,5 +18,7 @@ export function cases() {
   <p class="big">In the test below Ferris spoke ${n(said)} words and got ${wrong} of them wrong. ${loose === 0 ? "It had marked every one of those." : `It had marked ${wrong - loose} of those ${wrong} as unsure and missed ${loose}, so compare what you hear with the picture.`}</p>
 </section>`;
 }
+// What the browser fetches for the voice: the model, the speaker and the program that runs them, to the next ten megabytes.
+const voiceSize = () => { const dir = new URL("../public/voice/", import.meta.url); return String(Math.ceil(readdirSync(dir).reduce((s, f) => s + statSync(new URL(f, dir)).size, 0) / 1e7) * 10); };
 const has = (...f) => f.every((x) => existsSync(new URL("../results/" + x, import.meta.url)));
-export default { name: "figures", transformIndexHtml: { order: "pre", handler: (html) => html.replace("<!-- tests -->", () => (has("vials-words-real.json", "vials-photos.json", "vials-words.json") ? tests() : "")).replace("<!-- cases -->", () => (has("doubts.json", "vials-words-real.json") ? cases() : "")) } };
+export default { name: "figures", transformIndexHtml: { order: "pre", handler: (html) => html.replace("<!-- voice -->", voiceSize).replace("<!-- tests -->", () => (has("vials-words-real.json", "vials-photos.json", "vials-words.json") ? tests() : "")).replace("<!-- cases -->", () => (has("doubts.json", "vials-words-real.json") ? cases() : "")) } };

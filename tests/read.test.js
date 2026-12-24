@@ -22,3 +22,9 @@ test("a digit only one look found is kept and marked, never dropped in silence",
   const b = agree([W("Take", 10, 10)], [W("Take", 10, 10), { ...W("2", 80, 10), conf: 50 }]).find((w) => w.text === "2"); assert.ok(b); assert.equal(b.sure, false);
 });
 test("a doubtful number stays doubtful when it is joined to its unit", () => { const n = { ...W("10", 100, 100, 24), sure: false }, u = { ...W("mg", 124.5, 100, 24), x0: n.x1 + 0.5, x1: n.x1 + 24 }, [p] = panels([W("Take", 40, 100, 24), n, u], 500), w = p.lines[0].words.find((q) => q.text.startsWith("10")); assert.equal(w.text, "10mg"); assert.equal(w.sure, false); });
+test("a line whose words were found in different looks is still one line, in the printed order", () => { // the sample bottle once said "cause drowsiness, use care ... may ... when driving"
+  const at = (t, x0, x1, y, line) => ({ text: t, conf: 95, line, x0, x1, y0: y, y1: y + 17, sure: true });
+  const p = panels([at("CAUSE", 1071, 1147, 49, 1), at("DROWSINESS.", 1155, 1309, 49, 1), at("USE", 1018, 1061, 83, 2), at("CARE", 1069, 1130, 83, 2), at("MAY", 1017, 1063, 49, 3), at("WHEN", 1138, 1203, 84, 4), at("DRIVING.", 1212, 1308, 84, 4)], 1347, 30);
+  assert.equal(p.length, 1); assert.deepEqual(p[0].lines.map((l) => l.words.map((w) => w.text).join(" ")), ["MAY CAUSE DROWSINESS.", "USE CARE WHEN DRIVING."]); });
+test("two stickers side by side are not run together", () => { const at = (t, x0, x1, y, line) => ({ text: t, conf: 95, line, x0, x1, y0: y, y1: y + 17, sure: true });
+  assert.equal(panels([at("TAKE", 0, 60, 50, 1), at("WITH", 68, 120, 50, 1), at("FOOD", 128, 190, 50, 1), at("SHAKE", 225, 300, 50, 2), at("WELL", 308, 370, 50, 2)], 1347, 30).length, 2); });
