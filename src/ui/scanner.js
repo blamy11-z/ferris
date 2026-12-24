@@ -1,14 +1,14 @@
-import { readLabel, wake } from "./reader.js"; import { groups } from "../core/read.js";
+import { readLabel, wake } from "./reader.js"; import { groups } from "../core/read.js"; import { canSpeak, hush, speak } from "./voice.js";
 const $ = (id) => document.getElementById(id), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), small = () => matchMedia("(pointer: coarse)").matches || (navigator.deviceMemory ?? 8) < 4;
 const WORDS = { look: "Hold the bottle inside the frame and turn it slowly.", turn: "Keep turning.", lost: "I lost the print for a moment. Turn more slowly.", fast: "Too fast. Turn more slowly.", still: "Keep turning.", dark: "It is too dark to see the label. Move closer to a lamp.", closed: "That is one full turn. You can stop." };
 
 /** The scanner: camera, a video file or the sample bottle in; a flat label, large words and a voice out. */
 export function scanner() {
   const video = $("view"), stage = $("stage"), strip = $("strip"), say = $("say"), degrees = $("degrees"), out = $("result"), problem = $("problem"); let run = 0, stream = null, worker = null, spoken = "", spokenAt = 0, found = null, size = 1;
-  const voice = (t, now) => { if (!$("guide").checked || !("speechSynthesis" in window)) return; if (!now && t === spoken && performance.now() - spokenAt < 6000) return; spoken = t; spokenAt = performance.now(); speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(t)); };
+  const voice = (t, now) => { if (!$("guide").checked || !canSpeak()) return; if (!now && t === spoken && performance.now() - spokenAt < 6000) return; spoken = t; spokenAt = performance.now(); hush(); speak(t); };
   const tell = (t, aloud = true) => { if (say.textContent !== t) say.textContent = t; if (aloud) voice(t); };
   const show = (name) => { stage.dataset.now = name; for (const b of document.querySelectorAll("[data-start]")) b.disabled = name === "filming" || name === "flattening"; $("stop").hidden = name !== "filming"; };
-  const quiet = () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); $("aloud").textContent = "Read it aloud"; $("aloud").dataset.on = ""; mark(null); };
+  const quiet = () => { hush(); $("aloud").textContent = "Read it aloud"; $("aloud").dataset.on = ""; mark(null); };
   const close = () => { stream?.getTracks().forEach((t) => t.stop()); stream = null; video.pause(); if (video.srcObject) video.srcObject = null; worker?.terminate(); worker = null; };
   const fail = (title, text) => { run++; close(); show("idle"); say.textContent = ""; problem.hidden = false; problem.innerHTML = ""; const h = document.createElement("h3"), p = document.createElement("p"); h.textContent = title; p.textContent = text; problem.append(h, p); voice(title + " " + text, true); };
 
@@ -26,13 +26,15 @@ export function scanner() {
     const cut = Math.min(video.videoWidth, video.videoHeight), S = Math.min(cut, 900), c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d", { willReadFrequently: true });
     worker = new Worker(new URL("../scan.worker.js", import.meta.url), { type: "module" }); let waiting = 0, sent = 0, over = false, last = -1; const answers = new Promise((done) => { worker.onmessage = ({ data }) => { if (me !== run) return; if (data.type === "status") { waiting--; if (stage.dataset.now === "filming") status(data); if (data.phase === "closed" || data.full) over = true; } if (data.type === "result") done(data); }; worker.onerror = () => done({ problem: "nothing" }); });
     worker.postMessage({ type: "start", W: S, H: S, most: small() ? 170 : 240 }); $("stop").onclick = () => (over = true); tell(kind === "camera" ? WORDS.look : "Looking for the bottle.");
+    // Goes to a moment of the film and waits until that picture is really on the screen: "seeked" alone can still show the one before.
+    const shown = (t) => new Promise((r) => { let done = false; const end = (at) => { if (!done) { done = true; r(at); } }; if ("requestVideoFrameCallback" in video) { video.requestVideoFrameCallback((_, m) => end(m.mediaTime)); video.onseeked = () => setTimeout(end, 400, t); } else video.onseeked = () => requestAnimationFrame(() => end(t)); setTimeout(end, 4000, t); video.currentTime = t; });
     const send = (time) => { g.drawImage(video, (video.videoWidth - cut) / 2, (video.videoHeight - cut) / 2, cut, cut, 0, 0, S, S); const { data } = g.getImageData(0, 0, S, S); waiting++; sent++; worker.postMessage({ type: "frame", buffer: data.buffer, time: time * 1000 }, [data.buffer]); };
     if (kind === "camera") { // fifteen pictures a second are enough; while the worker measures the bottle they wait in line, so that none is lost
       const next = () => ("requestVideoFrameCallback" in video ? new Promise((r) => { video.requestVideoFrameCallback((_, m) => r(m.mediaTime)); setTimeout(r, 1000); }) : sleep(8).then(() => video.currentTime));
       while (!over && me === run) { const t = await next(); if (t != null && !over && me === run && t - last >= 0.062 && waiting < 30) { last = t; send(t); } }
     }
     else { // a film is taken picture by picture, so nothing is skipped however slow the device is
-      video.pause(); const step = Math.min(0.15, Math.max(1 / 15, video.duration / 240)); for (let t = 0.001; t < video.duration && !over && me === run; t += step) { const there = new Promise((r) => { video.onseeked = r; setTimeout(r, 2500); }); video.currentTime = t; await there; if (me !== run) return; send(t); while (waiting > 2 && me === run) await sleep(4); }
+      video.pause(); const step = Math.min(0.15, Math.max(1 / 15, video.duration / 240)); for (let t = 0.001; t < video.duration && !over && me === run; t += step) { const at = await shown(t); if (me !== run) return; if (at > last) { last = at; send(at); } while (waiting > 2 && me === run) await sleep(4); }
     }
     if (me !== run) return; show("flattening"); video.pause(); stream?.getTracks().forEach((t) => t.stop()); stream = null; tell(sent > 40 ? "Got it. Laying the label flat." : "Laying the label flat."); worker.postMessage({ type: "finish" }); const r = await answers; if (me !== run) return; close();
     if (r.problem === "short") return fail("That was too short.", "Turn the bottle all the way round, about ten seconds for one full turn.");
@@ -61,9 +63,9 @@ export function scanner() {
   }
   // Lines that belong together are said in one breath, and its words light up on the label while they are said.
   function aloud() {
-    if ($("aloud").dataset.on) return quiet(); if (!found?.length) return; if (!("speechSynthesis" in window)) { $("answer").textContent = "This browser has no voice. The words are below in large print."; return; }
-    speechSynthesis.cancel(); $("aloud").dataset.on = "1"; $("aloud").textContent = "Stop reading"; const rows = []; for (const w of found) { if (rows.at(-1)?.group !== w.group) rows.push({ group: w.group, list: [] }); rows.at(-1).list.push(w); }
-    rows.forEach(({ list }, i) => { const u = new SpeechSynthesisUtterance(list.map((w, j) => { const next = list[j + 1], ends = next && next.el.parentElement !== w.el.parentElement && w.x1 + (next.x1 - next.x0) < w.far - 8; return (w.sure ? w.text : `${w.text}, not sure,`) + (ends && !/[.,;:]$/.test(w.text) ? "," : ""); }).join(" ").replace(/\bMG\b/g, "milligrams").replace(/\bQty\b/gi, "quantity").toLowerCase()); u.lang = "en-US"; u.rate = 0.92; u.onstart = () => mark(list); if (i === rows.length - 1) u.onend = () => $("aloud").dataset.on && quiet(); speechSynthesis.speak(u); });
+    if ($("aloud").dataset.on) return quiet(); if (!found?.length) return; if (!canSpeak()) { $("answer").textContent = "This browser has no voice. The words are below in large print."; return; }
+    hush(); $("aloud").dataset.on = "1"; $("aloud").textContent = "Stop reading"; const rows = []; for (const w of found) { if (rows.at(-1)?.group !== w.group) rows.push({ group: w.group, list: [] }); rows.at(-1).list.push(w); }
+    rows.forEach(({ list }, i) => { const said = list.map((w, j) => { const next = list[j + 1], ends = next && next.el.parentElement !== w.el.parentElement && w.x1 + (next.x1 - next.x0) < w.far - 8; return (w.sure ? w.text : `${w.text}, not sure,`) + (ends && !/[.,;:]$/.test(w.text) ? "," : ""); }).join(" ").replace(/\bMG\b/g, "milligrams").replace(/\bQty\b/gi, "quantity").toLowerCase(); speak(said, { onstart: () => mark(list), onend: i === rows.length - 1 ? () => $("aloud").dataset.on && quiet() : null }); });
   }
   const bare = (t) => t.toLowerCase().replace(/[^a-z0-9.]+/g, "").replace(/\.$/, "");
   function find(e) {
@@ -73,7 +75,7 @@ export function scanner() {
   const whole = (w) => found.filter((o) => o.around === w.around).map((o) => (o.sure ? o.text : `${o.text} (not sure)`)).join(" ");
 
   for (const b of document.querySelectorAll("[data-start]")) b.addEventListener("click", () => (b.dataset.start === "file" ? $("file").click() : start(b.dataset.start)));
-  $("file").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) start("file", f); }); $("aloud").addEventListener("click", aloud); $("finder").addEventListener("submit", find); $("guide").addEventListener("change", (e) => { e.target.dataset.touched = "1"; if (!e.target.checked && "speechSynthesis" in window) speechSynthesis.cancel(); });
+  $("file").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) start("file", f); }); $("aloud").addEventListener("click", aloud); $("finder").addEventListener("submit", find); $("guide").addEventListener("change", (e) => { e.target.dataset.touched = "1"; if (!e.target.checked) hush(); });
   $("bigger").addEventListener("click", () => { size = size >= 2 ? 1 : size + 0.5; out.style.setProperty("--size", size); $("bigger").textContent = size >= 2 ? "Normal words" : "Bigger words"; }); $("save").addEventListener("click", () => $("flat").toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "label.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }));
   $("again").addEventListener("click", () => { quiet(); out.hidden = true; show("idle"); $("scan").scrollIntoView(); document.querySelector("[data-start]").focus({ preventScroll: true }); }); addEventListener("pagehide", () => { quiet(); close(); }); addEventListener("resize", () => found && mark(found.filter((w) => w.el.classList.contains("now")))); show("idle");
 }

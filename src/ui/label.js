@@ -3,7 +3,7 @@
 // 85 real labels in 2007: pharmacy name 13.6 point, instructions 9.3, drug name 8.9, warning stickers 6.5.
 export const U = 700, LONG = 6.0, TALL = 1.72, PT = U / 54; // a bottle one and a half inches wide: its radius is 54 points
 export const LINES = {
-  shop: "Alder Street Pharmacy", street: "214 Alder St, Dayton, OH 45402", phone: "(937) 555-0142", rx: "Rx 4471902", doctor: "Dr. M. Okafor", who: "JOAN WHITAKER",
+  shop: "Alder Street Pharmacy", street: "214 Alder St, Dayton, OH 45402", phone: "(937) 555-0142", rx: "Rx 4471902", doctor: "Dr. R. Pruitt", who: "JOAN WHITAKER",
   sig: ["TAKE 2 TABLETS BY MOUTH", "TWICE DAILY WITH FOOD"], drug: "SORVELIN 10 MG TABLET", foot: ["Qty 120", "Refills 2", "Filled 12/02/26", "Discard after 12/02/27"],
   side: ["This medicine is a white,", "oblong tablet with a line", "across the middle.", "Store at room temperature", "and away from light."],
   warn: [["MAY CAUSE DROWSINESS.", "USE CARE WHEN DRIVING."], ["DO NOT TAKE", "WITH ASPIRIN."], ["DO NOT CRUSH", "OR CHEW."]],
