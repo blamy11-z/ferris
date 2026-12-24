@@ -7,7 +7,7 @@ export function scanner() {
   const voice = (t, now) => { if (!$("guide").checked) return; if (!now && t === spoken && performance.now() - spokenAt < 6000) return; spoken = t; spokenAt = performance.now(); hush(); speak(t); };
   const tell = (t, aloud = true) => { if (say.textContent !== t) say.textContent = t; if (aloud) voice(t); };
   const show = (name) => { stage.dataset.now = name; for (const b of document.querySelectorAll("[data-start]")) b.disabled = name === "filming" || name === "flattening"; $("stop").hidden = name !== "filming"; };
-  const quiet = () => { hush(); $("aloud").textContent = "Read it aloud"; $("aloud").dataset.on = ""; mark(null); };
+  const quiet = () => { hush(); heard(); $("aloud").textContent = "Read it aloud"; $("aloud").dataset.on = ""; mark(null); };
   const close = () => { stream?.getTracks().forEach((t) => t.stop()); stream = null; video.pause(); if (video.srcObject) video.srcObject = null; worker?.terminate(); worker = null; };
   const fail = (kind) => { const [title, text] = TROUBLE[kind]; run++; close(); show("idle"); say.textContent = ""; problem.hidden = false; problem.innerHTML = ""; const h = document.createElement("h3"), p = document.createElement("p"); h.textContent = title; p.textContent = text; problem.append(h, p); if ($("guide").checked) { hush(); speak(title); speak(text); } };
 
@@ -69,10 +69,13 @@ export function scanner() {
     if ($("aloud").dataset.on) return quiet(); if (!found?.length) return; const rows = turns(found);
     if (!rows.every((r) => canSpeak(r.text))) { $("answer").textContent = NOVOICE; return; }
     wakeVoice(); hush(); $("aloud").dataset.on = "1"; $("aloud").textContent = "Stop reading";
-    rows.forEach(({ list, text }, i) => { speak(text, { onfail: () => { quiet(); $("answer").textContent = "The voice did not load. The words are below in large print."; }, onstart: () => { if ($("answer").dataset.wait) { $("answer").textContent = ""; $("answer").dataset.wait = ""; } mark(list); }, onend: i === rows.length - 1 ? () => $("aloud").dataset.on && quiet() : null }); });
+    rows.forEach(({ list, text }, i) => { speak(text, { onfail: () => { quiet(); $("answer").textContent = "The voice did not load. The words are below in large print."; }, onstart: () => { heard(); mark(list); }, onend: i === rows.length - 1 ? () => $("aloud").dataset.on && quiet() : null }); });
+    clearTimeout(slow); slow = setTimeout(wait, 700);
   }
   const NOVOICE = "This device has no English voice. The words are below in large print.";
-  onVoice(() => { if (!$("aloud").dataset.on) return; const v = voiceState(); if (v.loading && !document.querySelector(".words .now")) { $("answer").dataset.wait = "1"; $("answer").textContent = `Getting the voice, ${Math.round(v.part * 100)}%. The words are below.`; } });
+  // Silence is explained: until the first word is heard the page says what it is waiting for.
+  let slow = 0; const heard = () => { clearTimeout(slow); if ($("answer").dataset.wait) { $("answer").textContent = ""; $("answer").dataset.wait = ""; } };
+  const wait = () => { if (!$("aloud").dataset.on || document.querySelector(".words .now")) return; const v = voiceState(), t = v.loading && v.part < 1 ? `Downloading the voice, ${Math.floor(v.part * 10) * 10}%. You can read the words below.` : "Getting the voice ready. You can read the words below."; $("answer").dataset.wait = "1"; if ($("answer").textContent !== t) $("answer").textContent = t; }; onVoice(wait);
   const bare = (t) => t.toLowerCase().replace(/[^a-z0-9.]+/g, "").replace(/\.$/, "");
   function find(e) {
     e.preventDefault(); const q = $("find").value.trim(), want = q.split(/\s+/).map(bare).filter(Boolean); if (!want.length || !found) return; quiet(); const hits = []; for (let i = 0; i <= found.length - want.length; i++) if (want.every((t, j) => bare(found[i + j].text).startsWith(t))) hits.push(found.slice(i, i + want.length)); const doubt = found.filter((w) => !w.sure).length;

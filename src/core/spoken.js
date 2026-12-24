@@ -25,7 +25,7 @@ export function sentence(list) {
     const room = n.row === w.row ? n.x0 - w.x1 > (w.y1 - w.y0) * 0.95 : w.x1 + (n.x1 - n.x0) < w.far - 8, on = n.row !== w.row && (/^[a-z]/.test(n.text) || LINK.test(plain(n.text)) || LINK.test(plain(w.text))); return room && !on ? own + "," : own;
   }).join(" "));
 }
-const PAPERS = /\(\d{3}\)\s*\d{3}[-. ]\d{4}|\bRx\b\W*\d{4}|\b[A-Z]{2} \d{5}\b|^[\d\s-]{6,}$/, OPEN = /\b(call|phone|at|to|or|and|with)[:,]?$/i;
+const PAPERS = /\(\d{3}\)\s*\d{3,4}\b|\b\d{3}[-.]\d{3}[-.]\d{4}\b|\bRx\b\W*\d{4}|\b[A-Z]{2} \d{5}\b|^[\d\s-]{6,}$/, OPEN = /\b(call|phone|at|to|or|and|with)[:,]?$/i;
 /** Puts the words in the order they are said: as printed, but the address, the phone number and the bare numbers come last, because how to take the medicine matters first. */
 export function turns(words) {
   const lines = []; for (const w of words) { if (lines.at(-1)?.row !== w.row) lines.push({ row: w.row, group: w.group, list: [] }); lines.at(-1).list.push(w); }

@@ -22,3 +22,4 @@ test("how to take it comes before the address and the numbers, and nothing is le
   assert.deepEqual(said(w).map((t) => t.split(" ").slice(0, 3).join(" ")), ["Alder Street Pharmacy", "joan whitaker", "take 2 tablets", "do not take", "214 Alder street,", "0 4 4"]); assert.equal(turns(w).flatMap((r) => r.list).length, w.length); });
 test("a phone number that belongs to a sentence stays in it", () => assert.equal(said(lines(["If you feel dizzy call", 1], ["(937) 555-0142 at once.", 1], ["Keep dry.", 2])).length, 2));
 test("a strength or an amount is never taken for a number to put last", () => assert.deepEqual(said(lines(["SORVELIN 10 MG TABLET", 1], ["TAKE 12 TABLETS", 2])), ["sorvelin 10 milligrams tablet", "take 12 tablets"]));
+test("a phone number is known however it is printed", () => { for (const n of ["439 Alder St (555) 0121", "Call 937-555-0142", "937.555.0142"]) assert.ok(said(lines([n, 1], ["TAKE 2 TABLETS", 2]))[0].startsWith("take 2"), n); });
