@@ -1,0 +1,105 @@
+[
+ {
+  "file": "line-1.webp",
+  "id": "can-40",
+  "w": 1388,
+  "h": 192,
+  "printed": "TAKE 1 TABLET BY MOUTH",
+  "line": [
+   {
+    "text": "TAKE",
+    "sure": true
+   },
+   {
+    "text": "12",
+    "sure": false
+   },
+   {
+    "text": "TABLET",
+    "sure": true
+   },
+   {
+    "text": "BY",
+    "sure": true
+   },
+   {
+    "text": "MOUTH",
+    "sure": true
+   }
+  ]
+ },
+ {
+  "file": "line-2.webp",
+  "id": "can-53",
+  "w": 1094,
+  "h": 144,
+  "printed": "Qty 90 Refills 1 Discard after 07/18/2027",
+  "line": [
+   {
+    "text": "Qty",
+    "sure": true
+   },
+   {
+    "text": "go",
+    "sure": false
+   },
+   {
+    "text": "Refills",
+    "sure": true
+   },
+   {
+    "text": "1",
+    "sure": true
+   },
+   {
+    "text": "Discard",
+    "sure": true
+   },
+   {
+    "text": "after",
+    "sure": true
+   },
+   {
+    "text": "07/18/2027",
+    "sure": false
+   }
+  ]
+ },
+ {
+  "file": "line-3.webp",
+  "id": "can-48",
+  "w": 1184,
+  "h": 116,
+  "printed": "Qty 30 Refills 1 Discard after 07/02/2027",
+  "line": [
+   {
+    "text": "Qty",
+    "sure": true
+   },
+   {
+    "text": "30",
+    "sure": true
+   },
+   {
+    "text": "Refills",
+    "sure": true
+   },
+   {
+    "text": "11",
+    "sure": false
+   },
+   {
+    "text": "Discard",
+    "sure": true
+   },
+   {
+    "text": "after",
+    "sure": true
+   },
+   {
+    "text": "07/02/2027",
+    "sure": true
+   }
+  ]
+ }
+]

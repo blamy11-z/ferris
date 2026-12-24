@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferris</title>
+<meta name="description" content="Turn a pill bottle once in front of your camera. Ferris lays the whole label flat, in large print, and reads it aloud.">
+<meta property="og:title" content="Ferris: unroll the label"><meta property="og:description" content="Turn a pill bottle once in front of your camera. The whole label comes out flat, large and spoken."><meta property="og:image" content="/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff"><link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<a class="skip" href="#scan">Skip to the scanner</a>
+<header class="hero" id="top">
+  <div class="top"><a class="name" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9h17a9 9 0 1 1-9 9v-2" fill="none" stroke="currentColor" stroke-width="5"/></svg>Ferris</a><nav aria-label="Page"><a href="#why">Why it matters</a><a href="#how">How it works</a><a href="#tests">Tests</a><a href="#limits">Limits</a></nav></div>
+  <h1>Unroll <span>the label</span></h1>
+  <div class="say"><p>Turn a pill bottle once in front of your camera. Ferris lays the whole label flat, in large print, and reads it aloud.</p>
+  <div class="go"><a class="btn" href="#scan">Scan a bottle</a></div></div>
+  <canvas id="roll" role="img" aria-label="An amber pill bottle. Its label has come off in one long flat strip: Take 2 tablets by mouth twice daily with food. May cause drowsiness. Do not take with aspirin. Do not crush or chew."></canvas>
+</header>
+<main>
+
+<section class="why" id="why">
+  <div class="wrap head"><h2>Try to read it with low vision</h2><p>This is the same label. The slider blurs it the way print blurs at 12 inches for each level of eyesight.</p></div>
+  <div class="blur" id="blur"><canvas id="sight" role="img" aria-label="The pharmacy label, blurred to show how it looks at the chosen level of eyesight."></canvas></div>
+  <div class="wrap dial">
+    <label for="eyes">Eyesight <output id="acuity" for="eyes">20/200</output></label>
+    <input id="eyes" type="range" min="0" max="3" step="1" value="3" aria-describedby="note">
+    <div class="stops" aria-hidden="true"><span>20/20</span><span>20/40</span><span>20/70</span><span>20/200</span></div>
+    <p id="note" class="small">Blur only. Real low vision can also take away contrast, or part of the view.</p>
+  </div>
+</section>
+
+<section class="wrap toll">
+  <h2><b>97%</b> had trouble reading the label</h2>
+  <div><p class="big">That was the answer from people over 65 with low vision, even though 80% of them used an optical aid.</p>
+  <p class="small"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3404330/">McCann and others, 2012</a>, 156 patients, British Journal of General Practice</p></div>
+  <div><p class="big">People who cannot read the label report taking “the wrong medication, the wrong amount, at the wrong time.”</p>
+  <p class="small"><a href="https://www.access-board.gov/rx.html">U.S. Access Board working group, 2013</a></p></div>
+</section>
+
+<section class="wrap print">
+  <h2>The warnings get the smallest print</h2>
+  <dl>
+    <div style="--pt:13.6"><dt>Alder Street Pharmacy</dt><dd>The pharmacy’s name <span>13.6 point</span></dd></div>
+    <div style="--pt:9.3"><dt>Take 2 tablets by mouth twice daily</dt><dd>What to do <span>9.3 point</span></dd></div>
+    <div style="--pt:6.5"><dt>Do not take with aspirin</dt><dd>What can hurt you <span>6.5 point</span></dd></div>
+    <div style="--pt:18" class="should"><dt>18 point, bold</dt><dd>What large print should be <span>18 point</span></dd></div>
+  </dl>
+  <p class="small">Average sizes on 85 pharmacy labels, all four lines drawn at the same scale. On 70 of the 85 bottles the reader had to tip the bottle sideways to read the warning stickers. <a href="https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/412983">Shrank and others, 2007</a>. Large print: <a href="https://www.access-board.gov/rx.html">U.S. Access Board</a>.</p>
+</section>
+
+<section class="scan" id="scan"><div class="wrap">
+  <h2>Scan a bottle</h2>
+  <div class="stage" id="stage" data-now="idle">
+    <div class="eye"><video id="view" muted playsinline poster="/sample/poster.webp" aria-label="What the camera sees"></video></div>
+    <div class="side">
+      <div class="start">
+        <ol><li>Stand the bottle upright and fill half the picture with it.</li><li>Turn it slowly in one place, a full circle in about ten seconds.</li><li>Stop when Ferris says so.</li></ol>
+        <button class="btn light" data-start="camera">Use my camera</button><button class="btn line" data-start="sample">Try the sample bottle</button><button class="btn line" data-start="file">Choose a video</button><input id="file" type="file" accept="video/*" hidden>
+      </div>
+      <div class="live"><p class="turned"><span id="degrees">0</span>°<span class="of"> of 360</span></p><div class="gauge" id="gauge"></div><p id="say" role="status" aria-live="polite"></p><button class="btn line" id="stop" hidden>Stop here</button></div>
+      <label class="tick"><input type="checkbox" id="guide">Talk me through it</label>
+    </div>
+    <div class="grow"><canvas id="strip" width="8" height="8" aria-label="The label so far"></canvas></div>
+  </div>
+  <div class="problem" id="problem" role="alert" hidden></div>
+  <p class="small">The picture stays on this device. Nothing is uploaded, and nothing is kept when you close the page.</p>
+</div></section>
+
+<section class="result" id="result" hidden>
+  <div class="wrap"><h3 tabindex="-1">Here is the whole label</h3><p id="summary"></p></div>
+  <div class="sheet" id="sheet" tabindex="0" aria-label="The flat label. Scroll sideways to see all of it."><div class="paper" id="paper"><canvas id="flat"></canvas></div></div>
+  <div class="wrap">
+    <div class="tools"><button class="btn" id="aloud">Read it aloud</button><button class="btn plain" id="bigger">Bigger words</button><form id="finder"><label for="find">Find a word</label><input id="find" type="search" placeholder="aspirin" autocomplete="off"><button class="btn plain">Find</button></form></div>
+    <p id="answer" role="status" aria-live="polite"></p>
+    <div id="words" class="words"></div>
+    <p class="care">Ferris can misread. Check every number against the picture of the label, and ask your pharmacist before you change what you take.</p>
+    <div class="tools"><button class="btn plain" id="again">Scan another bottle</button><button class="btn plain" id="save">Save the flat label</button></div>
+  </div>
+</section>
+
+<section class="how" id="how"><div class="hold">
+  <div class="wrap"><div class="tell"><h2>One photo sees less than half</h2>
+    <p data-beat="0">A round bottle hides its far side, and the print squeezes together at both edges. On this one, “Do not take with aspirin” is out of sight.</p>
+    <p data-beat="1">As the bottle turns, Ferris follows the print, measures the angle and lays each new strip beside the last one.</p>
+    <p data-beat="2">After a full circle the first words come round again. Now it knows that nothing is missing.</p></div>
+    <p class="count" aria-hidden="true"><span id="seen">162</span>°</p></div>
+  <canvas id="turning" role="img" aria-label="A pill bottle turning while its label is laid out flat below it, from 162 degrees in one photo to the full 360."></canvas>
+</div></section>
+
+<!-- cases -->
+
+<!-- tests -->
+
+<section class="wrap limits" id="limits">
+  <h2>What it cannot do yet</h2>
+  <ul>
+    <li><h3>Clear glass with print inside</h3><p>On 14 museum films of glass jars it failed every time. The far side shows through and moves the other way.</p></li>
+    <li><h3>Boxes, tubes and blister packs</h3><p>It expects something round that turns around its own middle.</p></li>
+    <li><h3>Handwriting</h3><p>The reader knows printed English only.</p></li>
+    <li><h3>Medical advice</h3><p>It reads what is printed. It does not know your other medicines or what your doctor told you.</p></li>
+  </ul>
+</section>
+
+<section class="ask"><div class="wrap">
+  <h2>Ask your pharmacy, too</h2>
+  <div><p class="big">CVS, Walgreens, Walmart and other chains offer talking labels to customers who cannot read the print. Several states have laws on accessible prescription labels.</p>
+  <p>Ferris is for the bottles that are already in your cabinet. <a href="https://www.access-board.gov/rx.html">What pharmacies should offer</a> <a href="https://www.envisionamerica.com/scriptalk">How a talking label works</a></p></div>
+</div></section>
+
+<section class="close" id="close">
+  <canvas id="bare" role="img" aria-label="The same pill bottle, now without its label."></canvas>
+  <div class="wrap"><h2>Pick a bottle and turn it once</h2><a class="btn" href="#scan">Scan a bottle</a></div>
+</section>
+</main>
+<footer class="wrap"><p>Ferris was made for GenHacks 2026. It is not a medical device.</p><p>Joan Whitaker, Sorvelin and Alder Street Pharmacy are invented.</p><p><a href="https://github.com/blamy11-z/ferris">Source code</a></p></footer>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

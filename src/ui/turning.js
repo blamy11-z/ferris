@@ -1,0 +1,25 @@
+import { load, loadTurn, paint, ROUND, span } from "./bottle.js"; import { TALL } from "./label.js";
+const ONE = (162 / 180) * Math.PI, START = ONE / 2; // what a camera 6.5 radii away sees of a round bottle, and where that photo is centred
+/** The held scene. Scrolling turns the bottle; what has passed the camera is laid flat below it. */
+export async function turning(canvas) {
+  const k = await load(), g = canvas.getContext("2d"), track = canvas.closest(".how"), seen = document.getElementById("seen"), beats = [...track.querySelectorAll("[data-beat]")], calm = matchMedia("(prefers-reduced-motion: reduce)"); let W, H, d, flat, soft, asked = false, shown = -1;
+  const fit = () => {
+    const b = canvas.getBoundingClientRect(), wide = b.width > 760; d = Math.min(2, devicePixelRatio || 1); W = canvas.width = Math.round(b.width * d); H = canvas.height = Math.round(b.height * d); const pad = (wide ? Math.max(20, Math.min(56, b.width * 0.034), (b.width - 1520) / 2 + 56) : 20) * d, u = Math.min((W - pad * 2) / ROUND, (H * 0.36) / TALL), h = Math.round(u * TALL), x = (W - u * ROUND) / 2, y = Math.round(H - h - (wide ? 40 : 90) * d);
+    const text = track.querySelector(".tell").getBoundingClientRect(), top = wide ? 40 * d : (track.querySelector("h2").getBoundingClientRect().height + 200) * d, r = Math.min((y - top - 26 * d) / 3.62, wide ? W * 0.085 : W * 0.17); spotFit = { u, h, x, y, r, bx: wide ? W * 0.6 : W * 0.3, floor: y - 22 * d };
+    flat = document.createElement("canvas"); flat.width = Math.round(u * span); flat.height = h; let q = flat.getContext("2d"), from = k.label; while (from.width > flat.width * 2) { const s = document.createElement("canvas"); s.width = from.width >> 1; s.height = from.height >> 1; const p = s.getContext("2d"); p.imageSmoothingQuality = "high"; p.drawImage(from, 0, 0, s.width, s.height); from = s; } q.imageSmoothingQuality = "high"; q.drawImage(from, 0, 0, flat.width, flat.height);
+    // One photo, opened out: near the edges it holds only a few pixels for each letter, and that is all there is to stretch.
+    soft = document.createElement("canvas"); soft.width = Math.round(u * ONE); soft.height = h; q = soft.getContext("2d"); const R = 150, photo = document.createElement("canvas"); photo.width = R * 2; photo.height = Math.round(R * TALL); const p = photo.getContext("2d"); p.imageSmoothingQuality = "high"; for (let i = 0; i < R * 2; i++) { const a0 = Math.asin(Math.max(-1, i / R - 1)), a1 = Math.asin(Math.min(1, (i + 1) / R - 1)), s = flat.width / span; p.drawImage(flat, (START + a0) * s, 0, Math.max(1, (a1 - a0) * s), h, i, 0, 1.02, photo.height); }
+    for (let i = 0; i < soft.width; i++) { const a = i / u - START; q.drawImage(photo, Math.max(0, Math.min(R * 2 - 1, R + Math.sin(a) * R)), 0, 1, photo.height, i, 0, 1, h); }
+  };
+  let spotFit; const draw = (p) => {
+    const { u, h, x, y, r, bx, floor } = spotFit, t = Math.max(0, Math.min(1, (p - 0.2) / 0.62)), front = START + t * (ROUND + 0.25), known = t <= 0 ? ONE : Math.min(ROUND, Math.max(ONE, front + 0.45)); g.clearRect(0, 0, W, H); paint(g, k, { x: bx, floor, r, front, rest: START });
+    g.fillStyle = "#eef4f1"; g.fillRect(x, y, u * ROUND, h); const sharp = t <= 0 ? 0 : Math.min(ROUND, front + 0.45), from = START - 0.45; g.save(); g.shadowColor = "rgba(20,26,22,.22)"; g.shadowBlur = 10 * d; g.fillStyle = "#fff"; g.fillRect(x, y, Math.min(span, known) * u, h); g.restore(); g.drawImage(soft, x, y);
+    if (sharp > from) { const lap = front > ROUND ? Math.max(0, front - ROUND + 0.45) : 0, w = Math.min(span, sharp) - from; g.drawImage(flat, from * u, 0, w * u, h, x + from * u, y, w * u, h); if (lap) g.drawImage(flat, 0, 0, Math.min(from + 0.02, lap) * u, h, x, y, Math.min(from + 0.02, lap) * u, h); }
+    if (known > span) { g.fillStyle = "#e48a1f"; g.fillRect(x + span * u, y, (Math.min(ROUND, known) - span) * u, h); }
+    g.fillStyle = "#c8202b"; const now = x + Math.min(ROUND, t > 0 ? Math.min(front, ROUND) : START) * u; if (t > 0 && t < 1) { g.fillRect(now - 1.5 * d, y - 14 * d, 3 * d, h + 28 * d); }
+    if (t < 0.05) { g.globalAlpha = 1 - t / 0.05; g.lineWidth = 4 * d; g.strokeStyle = "#c8202b"; g.strokeRect(x + 2 * d, y + 2 * d, ONE * u - 4 * d, h - 4 * d); g.globalAlpha = 1; }
+    const deg = Math.round((known * 180) / Math.PI), text = String(deg); if (seen.textContent !== text) seen.textContent = text; const b = p < 0.24 ? 0 : p < 0.78 ? 1 : 2; if (b !== shown) { shown = b; beats.forEach((q, i) => q.classList.toggle("on", i === b)); }
+  };
+  const at = () => { const b = track.getBoundingClientRect(); return calm.matches ? 1 : Math.max(0, Math.min(1, -b.top / (b.height - innerHeight))); }; let due = false; const next = () => { if (due) return; due = true; requestAnimationFrame(() => { due = false; const b = track.getBoundingClientRect(); if (b.top < innerHeight * 1.5 && !asked) { asked = true; loadTurn().then(() => draw(at())); } if (b.top < innerHeight && b.bottom > 0) draw(at()); }); };
+  fit(); draw(at()); addEventListener("scroll", next, { passive: true }); addEventListener("resize", () => { fit(); draw(at()); });
+}

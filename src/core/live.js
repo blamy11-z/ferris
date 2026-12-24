@@ -1,7 +1,8 @@
-import { calibrate, findMoving } from "./unroll.js";
+import { calibrate, density, findMoving } from "./unroll.js";
 import { Follower } from "./follow.js";
 import { changing, grey, only, scan, scaled } from "./scan.js";
 import { cutLabel } from "./cut.js";
+import { Strip } from "./strip.js";
 
 const deg = (r) => (r * 180) / Math.PI;
 
@@ -49,13 +50,14 @@ export class Live {
   status() {
     const p = this.poses.at(-1), a = this.poses.map((q) => q.angle), span = a.length ? Math.max(...a) - Math.min(...a) : 0, held = this.poses.slice(-8), speed = this.speeds.length ? this.speeds.reduce((x, y) => x + y, 0) / this.speeds.length : 0;
     let say = null; if (this.light < 35) say = "dark"; else if (this.phase === "turn" && held.length === 8 && held.filter((q) => q.held).length < 3) say = "lost"; else if (this.phase === "turn" && speed > 0.13) say = "fast"; else if (this.phase === "turn" && this.speeds.length === 8 && speed < 0.004) say = "still";
-    return { phase: this.phase, say, angle: p ? deg(p.angle) : 0, turned: Math.min(360, deg(span)), full: this.frames.length >= this.most, count: this.frames.length };
+    return { phase: this.phase, say, angle: p ? deg(p.angle) : 0, way: a.length > 1 ? Math.sign(p.angle - a[0]) : 0, turned: Math.min(360, deg(span)), full: this.frames.length >= this.most, count: this.frames.length };
   }
-  /** The grey strip so far, as an RGBA picture with a clear background where nothing has been seen. */
+  /** The label so far, in colour, as an RGBA picture with a clear background where nothing has been seen. */
   preview() {
-    const f = this.follower; if (!f) return null; const { wide, rows, sum, weight } = f; let a = 0, b = wide - 1; const seen = (x) => weight[(rows >> 1) * wide + x] > 0.05; while (a < b && !seen(a)) a++; while (b > a && !seen(b)) b--;
-    const w = b - a + 1, data = new Uint8ClampedArray(w * rows * 4); for (let r = 0; r < rows; r++) for (let c = 0; c < w; c++) { const i = r * wide + a + c, o = (r * w + c) * 4, v = weight[i] > 1e-3 ? 128 + sum[i] / weight[i] : 0; data[o] = data[o + 1] = data[o + 2] = v; data[o + 3] = weight[i] > 1e-3 ? 255 : 0; }
-    return { data, width: w, height: rows };
+    if (!this.g || !this.poses.length) return null;
+    if (this.shownFor !== this.g) { const g = scaled(this.g, this.by); this.shownFor = this.g; this.shown = 0; this.strip = new Strip(g, this.W, this.H, { scale: Math.min(density(g), 125), turns: 2.6 }); }
+    for (; this.shown < this.poses.length; this.shown++) { const p = this.poses[this.shown]; if (p.held !== false) this.strip.paint(this.frames[this.shown], p.angle, p.lift * 1, p.roll); }
+    const [x0, x1] = this.strip.range(); return x1 > x0 ? this.strip.image(x0, x1) : null;
   }
   finish() {
     const r = settle(scan(this.frames, this.W, this.H)); if (r.closed || !this.g) return r;

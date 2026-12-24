@@ -1,0 +1,77 @@
+# Ferris
+
+Turn a pill bottle once in front of a camera. Ferris lays the whole label out flat, in large print, and reads it aloud.
+
+A pharmacy label goes around the bottle, so no single photo shows all of it, and the warnings are printed smallest. In a
+[study of 156 people over 65 with low vision](https://pmc.ncbi.nlm.nih.gov/articles/PMC3404330/), 97% had difficulty reading
+their medication labels, even though 80% used an optical aid.
+
+![The first screen: a pill bottle whose label has come off in one long flat strip](media/first-screen.jpg)
+
+## Try it
+
+Open the site, press **Scan a bottle**, then **Try the sample bottle**. No camera is needed. The sample is a drawn film of an
+invented prescription. With a real bottle: stand it upright, fill about half the picture with it and turn it slowly in one place.
+
+Everything runs in the browser. No picture, word or number leaves the device, and there is no account and no server.
+
+```
+npm install
+npm run dev      # the page
+npm test         # the tests
+npm run build    # the finished site in dist/
+```
+
+## How it works
+
+1. **Find the bottle.** Whatever changes from picture to picture is the label. The room is not (`src/core/unroll.js`).
+2. **Measure it.** The width of the bottle and its distance from the camera decide how print slides across the picture as it
+   turns. Ferris tries values until the slide it predicts is the slide it sees.
+3. **Follow the turn.** Every picture is matched against the strip so far, which gives its angle, its height and its lean
+   (`src/core/follow.js`).
+4. **Lay it flat.** Each spot of the label is taken from the pictures that saw it from straight ahead. Glare stays still while
+   the label moves, so another picture has the same spot without it (`src/core/strip.js`).
+5. **Check the circle.** When the first print comes round again, the turn must measure 360 degrees. If it does not, the bottle
+   was measured wrong and the last two steps run again.
+6. **Cut it** where the paper ends (`src/core/cut.js`).
+7. **Read it twice.** Tesseract reads the strip and then every part of it on its own. A word is trusted when both readings
+   agree. A number has to pass a stricter test. Everything else is marked "not sure", on the screen and in the voice
+   (`src/core/read.js`).
+
+Steps 1 to 6 and all of the logic around the reader were written for this project, in plain JavaScript without a vision library.
+
+## Tests
+
+NUMBERS
+
+## What it cannot do
+
+- Clear glass with the print on the inside. It failed on all 14 museum films we tried, from the
+  [ReVILE](https://doi.org/10.5281/zenodo.3727644) collection, because the far side shows through and moves the other way.
+- Boxes, tubes, blister packs and handwriting.
+- Languages other than English.
+- Medical advice. It is not a medical device, it has not been tested on patients, and it can misread. Check every number
+  against the picture of the label, and ask a pharmacist before changing anything.
+
+## Others who worked on this
+
+Flattening a label from a turning object is not a new idea. We found these while working and did not use their code:
+[spin-scan](https://github.com/adamplabarge/spin-scan), [ProofRead](https://github.com/shoyu-ramen/ProofRead),
+[Bottle-OCR](https://github.com/12buntu/Bottle-OCR), [cylinder-camera](https://github.com/tylevnovik/cylinder-camera),
+[LabelUnwrapper](https://github.com/marurup/LabelUnwrapper). [ScripTalk](https://www.envisionamerica.com/scriptalk) puts a
+talking tag on the bottle, but the pharmacy has to do it. What we have not found elsewhere is the whole thing in one web page,
+on the device, that says which words it is not sure of.
+
+## Built with
+
+- [Tesseract.js](https://github.com/naptha/tesseract.js) and its English data (Apache-2.0), served from this site
+- [Vite](https://vite.dev) (MIT)
+- Atkinson Hyperlegible Next, a typeface the Braille Institute made for people with low vision, and Arimo (both SIL OFL 1.1)
+- [three.js](https://threejs.org), three-gpu-pathtracer and three-mesh-bvh (MIT), to draw the bottle on the page once, in advance
+- Claude, an AI assistant, was used to write code, copy and tests
+
+The patient, the medicine and the pharmacy on the sample label are invented.
+
+## License
+
+MIT

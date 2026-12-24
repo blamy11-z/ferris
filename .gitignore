@@ -6,3 +6,5 @@ shots/
 media/*.mp4
 .claude/
 .env*
+public/reader
+__pycache__
