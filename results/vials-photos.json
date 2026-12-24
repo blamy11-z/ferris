@@ -3,13 +3,13 @@
   "id": "can-36",
   "words": 60,
   "photo": 25,
-  "album": 51,
+  "album": 53,
   "flat": 58
  },
  {
   "id": "can-37",
   "words": 57,
-  "photo": 23,
+  "photo": 21,
   "album": 46,
   "flat": 53
  },
@@ -24,14 +24,14 @@
   "id": "can-39",
   "words": 61,
   "photo": 26,
-  "album": 52,
+  "album": 53,
   "flat": 57
  },
  {
   "id": "can-40",
   "words": 57,
-  "photo": 24,
-  "album": 49,
+  "photo": 25,
+  "album": 50,
   "flat": 54
  },
  {
@@ -44,7 +44,7 @@
  {
   "id": "can-42",
   "words": 59,
-  "photo": 23,
+  "photo": 22,
   "album": 51,
   "flat": 57
  },
@@ -52,14 +52,14 @@
   "id": "can-43",
   "words": 54,
   "photo": 21,
-  "album": 44,
+  "album": 45,
   "flat": 52
  },
  {
   "id": "can-44",
   "words": 60,
   "photo": 25,
-  "album": 55,
+  "album": 56,
   "flat": 56
  },
  {
@@ -72,15 +72,15 @@
  {
   "id": "can-46",
   "words": 57,
-  "photo": 23,
+  "photo": 25,
   "album": 49,
   "flat": 51
  },
  {
   "id": "can-47",
   "words": 61,
-  "photo": 21,
-  "album": 48,
+  "photo": 23,
+  "album": 51,
   "flat": 58
  },
  {
@@ -114,8 +114,8 @@
  {
   "id": "can-52",
   "words": 60,
-  "photo": 21,
-  "album": 47,
+  "photo": 25,
+  "album": 51,
   "flat": 58
  },
  {
@@ -128,7 +128,7 @@
  {
   "id": "can-54",
   "words": 57,
-  "photo": 26,
+  "photo": 27,
   "album": 50,
   "flat": 54
  },
@@ -136,7 +136,7 @@
   "id": "can-55",
   "words": 61,
   "photo": 24,
-  "album": 53,
+  "album": 54,
   "flat": 59
  },
  {
@@ -165,6 +165,6 @@
   "words": 54,
   "photo": 24,
   "album": 49,
-  "flat": 52
+  "flat": 53
  }
 ]

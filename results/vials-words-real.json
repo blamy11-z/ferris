@@ -8,7 +8,7 @@
   "sideWords": 0,
   "side": 0,
   "said": 59,
-  "doubted": 2,
+  "doubted": 1,
   "wrong": 0,
   "wrongUnmarked": [],
   "first": "Lakeside Apothecary / 439 Alder St (555) 0121",
@@ -150,7 +150,7 @@
  {
   "id": "can-45",
   "words": 57,
-  "read": 52,
+  "read": 53,
   "nameWords": 7,
   "name": 7,
   "sideWords": 0,
@@ -163,7 +163,7 @@
   "missed": [
    "Qty 30   Refills 4   Discard after 11/26/2027"
   ],
-  "text": "Union Square Drugs\n159 Third St (555) 0171\nRx 6646850\nCALVIN REEVES\nTAKE 1/2 TABLET BY MOUTH\nAT BEDTIME AS NEEDED\nZOLPERIN 10 MG TABLET\nDiscard\n\nQty 30\n\nRefills 4\n\nafter 11/26/2027\n\nRound white tablet\nDr. Shah\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\n\nDO NOT DRIVE\n\nMAY CAUSE SLEEPINESS\n\nFEDERAL LAW PROHIBITS\nTRANSFER"
+  "text": "Union Square Drugs\n159 Third St (555) 0171\nRx 6646850\nCALVIN REEVES\nTAKE 1/2 TABLET BY MOUTH\nAT BEDTIME AS NEEDED\nZOLPERIN 10 MG TABLET\nDiscard after 11/26/2027\n\nQty 30\n\nRefills 4\n\nRound white tablet\nDr. Shah\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\n\nDO NOT DRIVE\n\nMAY CAUSE SLEEPINESS\n\nFEDERAL LAW PROHIBITS\nTRANSFER"
  },
  {
   "id": "can-46",
@@ -260,7 +260,7 @@
    "Qty 90   Refills 4   Discard after 02/22/2027",
    "AMOVILLIN 875 MG TABLET"
   ],
-  "text": "Elm Street Rx\n420 Summit St (555) 0169\nRx 5313493\nBEATRICE COLE\nTAKE 1 TABLET EVERY\n12 HOURS FOR 10 DAYS\nAMOV| _LIN 875 MG TABLET\nQty 90 Refills Discard after 02/22/2027\n\nRound white tablet\nDr. Brandt\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\n\nTAKE WITH FOOD\n\nMAY CAUSE LOOSE\nSTOOLS\n\nFINISH ALL OF THIS\nMEDICINE"
+  "text": "Elm Street Rx\n420 Summit St (555) 0169\nRx 5313493\nBEATRICE COLE\nTAKE 1 TABLET EVERY\n12 HOURS FOR 10 DAYS\nAMOYV _LIN 875 MG TABLET\nQty 90 Refills Discard after 02/22/2027\n\nRound white tablet\nDr. Brandt\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\n\nTAKE WITH FOOD\n\nMAY CAUSE LOOSE\nSTOOLS\n\nFINISH ALL OF THIS\nMEDICINE"
  },
  {
   "id": "can-51",
@@ -320,7 +320,7 @@
   "name": 6,
   "sideWords": 0,
   "side": 0,
-  "said": 56,
+  "said": 57,
   "doubted": 2,
   "wrong": 0,
   "wrongUnmarked": [],
@@ -328,7 +328,7 @@
   "missed": [
    "Qty 30   Refills 4   Discard after 02/08/2027"
   ],
-  "text": "Hillcrest Pharmacy\n272 Alder St (555) 0177\nRx 6187742\nNORMA JIMENEZ\nTAKE 1 TABLET BY MOUTH\n30 MINUTES BEFORE FOOD\nLEVOTHRIN 88 MCG TABLET\nRefills 4\n\nQty\n\nDiscard after 02/08/2027\n\nRound white tablet\nDr. Okafor\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\n\nKEEP AWAY FROM\nMOISTURE\n\nTAKE WITH WATER ONLY\n\nSEPARATE FROM CALCIUM"
+  "text": "Hillcrest Pharmacy\n272 Alder St (555) 0177\nRx 6187742\nNORMA JIMENEZ\nTAKE 1 TABLET BY MOUTH\n30 MINUTES BEFORE FOOD\nLEVOTHRIN 88 MCG TABLET\nRefills 4\n\nQty 30\n\nDiscard after 02/08/2027\n\nRound white tablet\nDr. Okafor\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\n\nKEEP AWAY FROM\nMOISTURE\n\nTAKE WITH WATER ONLY\n\nSEPARATE FROM CALCIUM"
  },
  {
   "id": "can-55",
@@ -399,19 +399,19 @@
  {
   "id": "can-59",
   "words": 54,
-  "read": 52,
+  "read": 53,
   "nameWords": 6,
   "name": 6,
   "sideWords": 0,
   "side": 0,
-  "said": 54,
-  "doubted": 3,
+  "said": 53,
+  "doubted": 2,
   "wrong": 1,
   "wrongUnmarked": [],
   "first": "Prairie Pharmacy / 579 Cobb St (555) 0153",
   "missed": [
    "Qty 90   Refills 2   Discard after 11/27/2027"
   ],
-  "text": "Prairie Pharmacy\n579 Cobb St (555) 0153\nRx 3826938\nFRANK DELUCA\nTAKE 2 TABLETS BY MOUTH\nBEFORE BREAKFAST\nGLYBORAL 2.5 MG TABLET\n9o Refills 2 Discard after 11/27/2027\n\nQty\n\nRound white tablet\nDr. Tanaka\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\n\nLIMIT ALCOHOL\n\nCARRY SUGAR WITH\nYou\n\nCHECK YOUR BLOOD\nSUGAR"
+  "text": "Prairie Pharmacy\n579 Cobb St (555) 0153\nRx 3826938\nFRANK DELUCA\nTAKE 2 TABLETS BY MOUTH\nBEFORE BREAKFAST\nGLYBORAL 2.5 MG TABLET\nQty 9o Refills 2 Discard after 11/27/2027\n\nRound white tablet\nDr. Tanaka\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\n\nLIMIT ALCOHOL\n\nCARRY SUGAR WITH\nYou\n\nCHECK YOUR BLOOD\nSUGAR"
  }
 ]

@@ -49,12 +49,12 @@ Steps 1 to 6 and all of the logic around the reader were written for this projec
 <!-- numbers -->
 | 24 drawn bottles Ferris had never seen | Words read correctly | |
 |---|---|---|
-| The best single still of each film | 578 of 1,389 | 41.6% |
-| 12 stills all the way round, read one by one | 1,199 of 1,389 | 86.3% |
-| **One turn, laid flat by Ferris** | 1,367 of 1,389 | 98.4% |
-| One turn, print at half the size | 1,316 of 1,572 | 83.7% |
+| The best single still of each film | 585 of 1,389 | 42.1% |
+| 12 stills all the way round, read one by one | 1,213 of 1,389 | 87.3% |
+| **One turn, laid flat by Ferris** | 1,369 of 1,389 | 98.6% |
+| One turn, print at half the size | 1,318 of 1,572 | 83.8% |
 
-Ferris spoke 1,379 words from these labels and marked 32 of them as unsure. 8 were wrong: 6 of those were marked, 2 were not.
+Ferris spoke 1,379 words from these labels and marked 30 of them as unsure. 8 were wrong: 6 of those were marked, 2 were not.
 <!-- /numbers -->
 
 The films are drawn by `eval/make_vials.py`, with shake, glare, noise and an unknown distance to the camera, and print in the
