@@ -7,7 +7,6 @@ export function table() {
 ${row("The best single still of each film", sum(photo, "photo"))}
 ${row("12 stills all the way round, read one by one", sum(photo, "album"))}
 ${row("**One turn, laid flat by Ferris**", sum(turn, "read"))}
-${row("The flat drawing itself, as a ceiling for the text reader", sum(photo, "flat"))}
 ${row("One turn, print at half the size", sum(small, "read"), sum(small, "words"))}
 
 Ferris spoke ${n(sum(turn, "said"))} words from these labels and marked ${sum(turn, "doubted")} of them as unsure. ${wrong} were wrong: ${wrong - loose} of those were marked, ${loose} were not.`;

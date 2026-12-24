@@ -52,7 +52,6 @@ Steps 1 to 6 and all of the logic around the reader were written for this projec
 | The best single still of each film | 578 of 1,389 | 41.6% |
 | 12 stills all the way round, read one by one | 1,199 of 1,389 | 86.3% |
 | **One turn, laid flat by Ferris** | 1,367 of 1,389 | 98.4% |
-| The flat drawing itself, as a ceiling for the text reader | 1,321 of 1,389 | 95.1% |
 | One turn, print at half the size | 1,316 of 1,572 | 83.7% |
 
 Ferris spoke 1,379 words from these labels and marked 32 of them as unsure. 8 were wrong: 6 of those were marked, 2 were not.
