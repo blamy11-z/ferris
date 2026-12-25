@@ -1,9 +1,9 @@
 [
  {
   "file": "line-1.webp",
-  "id": "can-40",
-  "w": 1388,
-  "h": 192,
+  "id": "can-104",
+  "w": 1440,
+  "h": 128,
   "printed": "TAKE 1 TABLET BY MOUTH",
   "line": [
    {
@@ -11,7 +11,7 @@
     "sure": true
    },
    {
-    "text": "12",
+    "text": "1",
     "sure": false
    },
    {
@@ -26,21 +26,22 @@
     "text": "MOUTH",
     "sure": true
    }
-  ]
+  ],
+  "why": "This typeface draws a 1 as a plain stroke."
  },
  {
   "file": "line-2.webp",
-  "id": "can-53",
-  "w": 1094,
-  "h": 144,
-  "printed": "Qty 90 Refills 1 Discard after 07/18/2027",
+  "id": "can-89",
+  "w": 1186,
+  "h": 112,
+  "printed": "Qty 90 Refills 2 Discard after 06/18/2027",
   "line": [
    {
     "text": "Qty",
     "sure": true
    },
    {
-    "text": "go",
+    "text": "9o",
     "sure": false
    },
    {
@@ -48,7 +49,7 @@
     "sure": true
    },
    {
-    "text": "1",
+    "text": "2",
     "sure": true
    },
    {
@@ -60,46 +61,28 @@
     "sure": true
    },
    {
-    "text": "07/18/2027",
-    "sure": false
+    "text": "06/18/2027",
+    "sure": true
    }
-  ]
+  ],
+  "why": "These old-style zeros look like a small o."
  },
  {
   "file": "line-3.webp",
-  "id": "can-48",
-  "w": 1184,
-  "h": 116,
-  "printed": "Qty 30 Refills 1 Discard after 07/02/2027",
+  "id": "can-128",
+  "w": 662,
+  "h": 124,
+  "printed": "NO GRAPEFRUIT",
   "line": [
    {
-    "text": "Qty",
-    "sure": true
-   },
-   {
-    "text": "30",
-    "sure": true
-   },
-   {
-    "text": "Refills",
-    "sure": true
-   },
-   {
-    "text": "11",
+    "text": "1NO",
     "sure": false
    },
    {
-    "text": "Discard",
-    "sure": true
-   },
-   {
-    "text": "after",
-    "sure": true
-   },
-   {
-    "text": "07/02/2027",
+    "text": "GRAPEFRUIT",
     "sure": true
    }
-  ]
+  ],
+  "why": "The edge of the sticker looked like a 1."
  }
 ]

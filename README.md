@@ -3,7 +3,7 @@
 Turn a pill bottle once in front of a camera. Ferris lays the whole label out flat, in large print, and reads it aloud.
 
 A pharmacy label goes around the bottle, so no single photo shows all of it, and the warnings are printed smallest. In a
-[study of 156 people over 65 with low vision](https://pmc.ncbi.nlm.nih.gov/articles/PMC3404330/), 97% had difficulty reading
+[study of 156 people aged 65 and over with low vision](https://pmc.ncbi.nlm.nih.gov/articles/PMC3404330/), 97% had difficulty reading
 their medication labels, even though 80% used an optical aid.
 
 ![The first screen: a pill bottle whose label has come off in one long flat strip](media/first-screen.jpg)
@@ -36,8 +36,9 @@ npm run build    # the finished site in dist/
    was measured wrong and the last two steps run again.
 6. **Cut it** where the paper ends (`src/core/cut.js`).
 7. **Read it twice.** Tesseract reads the strip and then every part of it on its own. A word is trusted when both readings
-   agree. A number has to pass a stricter test. Everything else is marked "not sure", on the screen and in the voice
-   (`src/core/read.js`).
+   agree. A number has to pass a stricter test. Everything else is marked "not sure", on the screen and in the voice. Rows of
+   letters that no word has covered are read once more, because Tesseract can drop half of a warning. A digit that was passed
+   over is read alone, because it can be the dose, and it always counts as "not sure" (`src/core/read.js`).
 8. **Say it.** "10 MG" is said as "10 milligrams" and "Rx 4471902" digit by digit. How to take the medicine comes first, the
    address and the numbers last, and a warning printed on two lines is said in one breath (`src/core/spoken.js`). The
    sentences Ferris knows beforehand are recordings, so help comes at once (`src/ui/voice.js`).
@@ -49,25 +50,33 @@ Steps 1 to 6 and all of the logic around the reader were written for this projec
 <!-- numbers -->
 | 24 drawn bottles Ferris had never seen | Words read correctly | |
 |---|---|---|
-| The best single still of each film | 585 of 1,389 | 42.1% |
-| 12 stills all the way round, read one by one | 1,213 of 1,389 | 87.3% |
-| **One turn, laid flat by Ferris** | 1,369 of 1,389 | 98.6% |
-| One turn, print at half the size | 1,318 of 1,572 | 83.8% |
+| The best single still of each film | 594 of 1,410 | 42.1% |
+| 12 stills all the way round, read one by one | 1,196 of 1,410 | 84.8% |
+| **One turn, laid flat by Ferris** | 1,405 of 1,410 | 99.6% |
 
-Ferris spoke 1,379 words from these labels and marked 30 of them as unsure. 8 were wrong: 6 of those were marked, 2 were not.
+Ferris spoke 1,408 words from these labels and marked 12 of them as unsure. One was wrong, and it was marked.
+On 24 earlier bottles with print half that size, which I had also used for tuning, it read 1,408 of 1,572 words (89.6%).
 <!-- /numbers -->
 
 The films are drawn by `eval/make_vials.py`, with shake, glare, noise and an unknown distance to the camera, and print in the
 [average sizes measured on 85 real pharmacy labels](https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/412983).
 The stills come from the same films and go through the same text reader, so a sharper photo could do better than they do here.
+Ferris first met the 8 labels in this table after its last change, 3 films of each. Three sets of 24 before them were meant to be this
+test. The last of those came out at 1,361 of 1,389 words, and where the typeface draws a 1 as a plain stroke, "take 1 tablet" was read as
+"take tablet" without a warning (`results/vials-earlier-set.json`). I fixed what each set showed me, so none of the three counts any more.
 **Ferris has not been measured on bottles from a real pharmacy yet, or by people with low vision.**
+
+Some films were not mine. I tried 11 from YouTube, ten drink cans and one jar of capsules: 8 labels came out whole, and Ferris said
+of the other 3 that part was missing (`results/youtube.json` has the video ids). These films also showed me several faults, which I fixed,
+so they are a check and not a blind test. Nobody has typed out what is printed on those cans, so there is no score for the words.
 
 `node eval/numbers.mjs` adds the table up again from `results/`. The raw answer for every bottle is in there.
 
 ## What it cannot do
 
 - Clear glass with the print on the inside. It failed on all 14 museum films I tried, from the
-  [ReVILE](https://doi.org/10.5281/zenodo.3727644) collection, because the far side shows through and moves the other way.
+  [ReVILE](https://doi.org/10.5281/zenodo.3727644) collection, because the far side shows through and moves the other way
+  (`results/museum.json`).
 - Boxes, tubes, blister packs and handwriting.
 - Languages other than English.
 - Medical advice. It is not a medical device, it has not been tested on patients, and it can misread. Check every number

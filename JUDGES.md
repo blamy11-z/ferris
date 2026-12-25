@@ -10,17 +10,19 @@ daily with food" before the pharmacy's address, although the address is printed 
 **2. Ask it (30 s).** Type `aspirin` under *Find a word*. You should hear the whole warning: "do not take with aspirin". It is printed on the far
 side of the bottle, so no picture of the front shows it.
 
-**3. Break it (1 min).** Press *Use my camera* and do not turn anything, or cover the lens. You should get a sentence that says what went
-wrong and what to do, and no made-up label.
+**3. Break it (1 min).** Start the sample again and press *Stop here* halfway. Ferris should say that this is only part of the label, and mark
+the words that are cut off at the edges. Or press *Use my camera* and turn nothing: after 12 seconds it says it sees no bottle turning, and
+after 45 it stops and tells you what to do. It should never make up a label.
 
 **4. Try your own (1 min).** Anything round with a paper label works: a spice jar, a vitamin bottle. Turn it slowly in one place. The words Ferris
 doubts are marked and shown next to a cut-out of that line, so you can decide.
 
-**5. Check the numbers (1 min).** `node eval/numbers.mjs` adds up the saved answers of the 24 test bottles, and `npm test` fails if the
-README or the page says anything else. No key and no network are needed for either.
+**5. Check the numbers (1 min).** `node eval/numbers.mjs` adds up the saved answers for 24 test bottles that Ferris first met after its last change, and `npm test` fails
+if the README, the page or this file says anything else. No key and no network are needed for either.
 
 ## Where it falls short
 
-- The 24 test films are computer-drawn. Ferris has not been measured on bottles from a real pharmacy, or by people with low vision.
+- The test films are computer-drawn. Ferris has not been measured on bottles from a real pharmacy, or by people with low vision.
 - Clear glass with the print on the inside failed on 14 of 14 museum films.
-- Two wrong words in the test were spoken without a warning. That is why the picture of the label stays next to the words.
+- No wrong word in the test was spoken without a warning, but in the set of 24 before it two were. That is why the picture of the label
+  stays next to the words.
