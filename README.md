@@ -79,9 +79,10 @@ Before the sixth set I also changed how words are counted: a line with wide gaps
 The older sets are counted again that way here. Before, the third, fourth and fifth stood at 1,361, 1,405 and 1,337. The run of the fourth
 set on the page kept no text, so its 1,379 is still the older count.
 
-I changed one thing on the page after the sixth set. When the browser is late with a picture of the film, the page now waits for the new one and no longer
+After the sixth set I changed one thing in how the page takes pictures from a film. When the browser is late with a picture of the film, the page now waits for the new one and no longer
 takes the last one twice. The numbers above are from before that change. I then gave the same 24 films to
-the changed page as a check, and every count came out the same.
+the changed page as a check, and every count came out the same. The other changes since then are in the search, the sample and what you see when you
+stop early. The code that unrolls and reads a label (`src/core`) has not changed.
 
 Some films were not mine. I tried 11 from YouTube, ten of drink cans and an animated one of a jar of capsules. 10 labels came out whole. On
 one can Ferris said that part of the label was missing (`results/youtube.json` has the video ids). These films also showed me several faults, which I fixed,
@@ -89,7 +90,7 @@ so they are a check and not a blind test. Nobody has typed out what is printed o
 
 `node eval/numbers.mjs` adds the table up again from `results/`. The raw answer for every bottle is in there.
 `read.json`, `fresh.json`, `words.json` and `vials.json` in the same folder are from older versions of Ferris, mostly on drawn cans. Nothing here uses them.
-It also counts the printed numbers that came out wrong or not at all, because a lost "1" is worse than a lost "room". The count is strict:
+The script also counts the printed numbers that came out wrong or not at all, because a lost "1" is worse than a lost "room". The count is strict:
 when a line comes out in two pieces and one of them has a mistake, the right words of the shorter piece count as lost too.
 
 ## What it cannot do

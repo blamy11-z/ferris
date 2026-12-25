@@ -51,8 +51,8 @@ export function scanner() {
     if (s.phase === "look" && !s.say && stage.dataset.kind === "camera") { // nobody can be asked to turn the bottle for ever
       const now = performance.now(); since ||= now; if (now - since > 45000) return fail("nothing"); if (now - since > 12000) s.say = "noturn"; }
     if (s.turned < +degrees.textContent - 15) again = performance.now(); const measured = performance.now() - again < 2000; // the first guess of the width was off, so the angle jumps
-    stage.dataset.phase = s.phase;
-    degrees.textContent = String(Math.round(s.turned)); stage.style.setProperty("--p", Math.min(1, s.turned / 360)); tell(s.say === "noturn" ? NOTURN : measured && s.phase === "turn" ? "Measuring the bottle again. Keep turning." : WORDS[s.say] ?? (s.phase === "look" && stage.dataset.kind !== "camera" ? SEEK : WORDS[s.phase]), s.say !== "still" && !measured);
+    stage.dataset.phase = s.phase; const over = s.turned >= 360 && s.phase === "turn" && stage.dataset.kind !== "camera"; // a film goes on for a while after 360, and the page says why
+    degrees.textContent = String(Math.round(s.turned)); stage.style.setProperty("--p", Math.min(1, s.turned / 360)); tell(over ? "Making sure the whole label is in." : s.say === "noturn" ? NOTURN : measured && s.phase === "turn" ? "Measuring the bottle again. Keep turning." : WORDS[s.say] ?? (s.phase === "look" && stage.dataset.kind !== "camera" ? SEEK : WORDS[s.phase]), s.say !== "still" && !measured && !over);
     if (s.strip) { const { data, width, height } = s.strip; strip.width = width; strip.height = height; strip.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(data), width, height), 0, 0); strip.parentElement.dataset.way = s.way < 0 ? "left" : "right"; if (s.turned > 40) stage.style.setProperty("--long", Math.max(1.5, Math.min(5, (width * 360) / s.turned / height)).toFixed(3)); }
   }
 

@@ -7,7 +7,7 @@ Ferris takes one slow turn in front of a camera and gives the whole label back, 
 strip grows while the bottle turns, then the words appear and are read aloud. You should hear "take 2 tablets by mouth twice
 daily with food" before the pharmacy's address, although the address is printed first.
 
-**2. Ask it (30 s).** Type `aspirin` under *Find a word*. You should hear the whole warning: "do not take with aspirin". It is printed on the far
+**2. Ask it (30 s).** Type `aspirin` under *Find a word*. On a phone that field is below the words. You should hear the whole warning: "do not take with aspirin". It is printed on the far
 side of the bottle, so no picture of the front shows it.
 
 **3. Break it (1 min).** Start the sample again and press *Stop here* halfway. Ferris should say that this is only part of the label, and mark
