@@ -54,7 +54,7 @@ Steps 1 to 6 and all of the logic around the reader were written for this projec
 | 12 stills all the way round, read one by one | 1,196 of 1,410 | 84.8% |
 | **One turn, laid flat by Ferris** | 1,405 of 1,410 | 99.6% |
 
-Ferris spoke 1,408 words from these labels and marked 12 of them as unsure. One was wrong, and it was marked.
+Ferris spoke 1,408 words from these labels and marked 12 of them as unsure. One was wrong, and it was marked. All 279 numbers came out right.
 On 24 earlier bottles with print half that size, which I had also used for tuning, it read 1,408 of 1,572 words (89.6%).
 <!-- /numbers -->
 
@@ -71,6 +71,7 @@ of the other 3 that part was missing (`results/youtube.json` has the video ids).
 so they are a check and not a blind test. Nobody has typed out what is printed on those cans, so there is no score for the words.
 
 `node eval/numbers.mjs` adds the table up again from `results/`. The raw answer for every bottle is in there.
+`eval/doses.mjs` counts the printed numbers that came out wrong or not at all, because a lost "1" is worse than a lost "room".
 
 ## What it cannot do
 
