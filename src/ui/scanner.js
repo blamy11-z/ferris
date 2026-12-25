@@ -12,15 +12,18 @@ export function scanner() {
   const close = () => { stream?.getTracks().forEach((t) => t.stop()); stream = null; video.pause(); if (video.srcObject) video.srcObject = null; worker?.terminate(); worker = null; };
   const fail = (kind) => { const [title, text] = TROUBLE[kind]; run++; close(); show("idle"); say.textContent = ""; problem.hidden = false; problem.innerHTML = ""; const h = document.createElement("h3"), p = document.createElement("p"); h.textContent = title; h.tabIndex = -1; p.textContent = text; problem.append(h, p); h.focus({ preventScroll: true }); into(problem, "center"); if ($("guide").checked) { hush(); speak(title); speak(text); } };
 
+  // The sample is fetched whole: many hosts, this one too, cannot send a piece from the middle of a film, and Ferris goes through it picture by picture.
+  let film; const sample = () => (film ??= fetch(import.meta.env.BASE_URL + "sample/bottle.mp4").then((r) => { if (!r.ok) throw new Error("no film"); return r.blob(); }).catch((e) => { film = null; throw e; }));
+  for (const e of ["pointerenter", "focus"]) document.querySelector('[data-start="sample"]').addEventListener(e, () => sample().catch(() => {}), { once: true });
   async function start(kind, file) {
     const me = ++run; close(); quiet(); problem.hidden = true; out.hidden = true; found = null; since = 0; again = -1e9; strip.width = strip.width; stage.style.setProperty("--p", 0); degrees.textContent = "0"; show("filming"); stage.dataset.kind = kind; stage.dataset.phase = "look"; if ($("guide").checked) wakeVoice(kind !== "sample"); { const b = stage.getBoundingClientRect(); if (b.top < 0 || b.top > innerHeight * 0.35) stage.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); } wake().catch(() => {});
     try {
       if (kind === "camera") {
         if (!navigator.mediaDevices?.getUserMedia) return fail("none");
         tell("Asking for the camera.", false); stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 960 }, frameRate: { ideal: 30 } } }); if (me !== run) return close(); video.srcObject = stream;
-      } else { video.src = kind === "sample" ? import.meta.env.BASE_URL + "sample/bottle.mp4" : URL.createObjectURL(file); video.playbackRate = 1; }
+      } else { if (kind === "sample") { tell("Getting the sample film.", false); file = await sample(); if (me !== run) return; } video.src = URL.createObjectURL(file); video.playbackRate = 1; }
       video.muted = true; video.playsInline = true; await video.play();
-    } catch (e) { if (me !== run) return; return fail(kind !== "camera" ? "film" : e.name === "NotAllowedError" ? "denied" : "broken"); }
+    } catch (e) { if (me !== run) return; return fail(kind === "sample" ? "load" : kind === "file" ? "film" : e.name === "NotAllowedError" ? "denied" : "broken"); }
     if (me !== run) return;
     const cut = Math.min(video.videoWidth, video.videoHeight), S = Math.min(cut, 900), c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d", { willReadFrequently: true });
     worker = new Worker(new URL("../scan.worker.js", import.meta.url), { type: "module" }); let waiting = 0, sent = 0, over = false, last = -1; const answers = new Promise((done) => { worker.onmessage = ({ data }) => { if (me !== run) return; if (data.type === "status") { waiting--; if (stage.dataset.now === "filming") status(data); if (data.phase === "closed" || data.full) over = true; } if (data.type === "result") done(data); }; worker.onerror = () => { over = true; done({ problem: "load" }); }; });
