@@ -17,9 +17,9 @@ const deg = (r) => (r * 180) / Math.PI;
  * which is the version that was measured in results/.
  */
 export class Live {
-  constructor(W, H, { least = 20, most = 260, again = [45, 80, 115], tail = 14 } = {}) {
+  constructor(W, H, { least = 20, most = 260, again = [45, 80, 115], tail = 14, far = 10.5 } = {}) {
     this.W = W; this.H = H; this.by = Math.max(1, Math.round(Math.max(W, H) / 450)); this.w = (W / this.by) | 0; this.h = (H / this.by) | 0;
-    this.least = least; this.most = most; this.again = [...again]; this.tail = tail; this.frames = []; this.small = []; this.poses = []; this.phase = "look"; this.follower = null; this.tried = 0; this.speeds = []; this.times = []; this.thin = 0; this.changes = []; this.rough = []; this.before = null; this.idle = 0; this.rest = 0; this.waited = 0; this.clock = 0;
+    this.least = least; this.most = most; this.again = [...again]; this.tail = tail; this.far = far; this.frames = []; this.small = []; this.poses = []; this.phase = "look"; this.follower = null; this.tried = 0; this.speeds = []; this.times = []; this.thin = 0; this.changes = []; this.rough = []; this.before = null; this.idle = 0; this.rest = 0; this.waited = 0; this.clock = 0;
   }
   /** Steps between picture i and the one before it. */
   gap(i) { return i ? Math.max(0.2, Math.min(24, (this.times[i] - this.times[i - 1]) / STEP)) : 1; }
@@ -65,7 +65,7 @@ export class Live {
   watch() {
     if (this.ends) { if (this.frames.length >= this.ends) this.phase = "closed"; return; } // a little more than one turn, so that both ends of the label can be laid over each other
     const a = this.poses.map((p) => p.angle), span = Math.max(...a) - Math.min(...a);
-    if (span > 7.9) { this.phase = "closed"; return; } // well past a full turn: nothing new will come
+    if (span > this.far) { this.phase = "closed"; return; } // well past a full turn: nothing new will come. While it turns a bottle can be measured up to 40% too fast, so the limit is not a tight one
     if (span < 5.2 || this.poses.length % 4) return; const loop = this.follower.loop(); if (loop.score > 0.62) { this.loop ??= loop; this.ends ??= this.frames.length + this.tail; }
   }
   status() {

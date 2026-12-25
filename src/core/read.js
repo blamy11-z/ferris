@@ -120,10 +120,10 @@ export function agree(large, small) {
 /** Letters that stand closer than any space belong to one word; a number stuck to a word does not. */
 function tidy(row, h) {
   const out = []; for (const w of row) { const e = out.at(-1); if (e && w.x0 < e.x1 - h * 0.35) { if (letters(w.text) > letters(e.text)) out[out.length - 1] = { ...w, sure: false }; else e.sure = false; continue; } // the same print, read twice
-    if (e && w.x0 - e.x1 < h * 0.09 && /[A-Za-z0-9]$/.test(e.text) && /^[A-Za-z0-9]/.test(w.text)) { e.text += w.text; e.x1 = w.x1; e.y0 = Math.min(e.y0, w.y0); e.y1 = Math.max(e.y1, w.y1); e.conf = Math.min(e.conf, w.conf); e.sure = e.sure && w.sure && e.conf >= 85; } else out.push({ ...w }); }
+    if (e && w.x0 - e.x1 < h * 0.09 && /[A-Za-z0-9]$/.test(e.text) && /^[A-Za-z0-9]/.test(w.text)) { e.text += w.text; e.x1 = w.x1; e.y0 = Math.min(e.y0, w.y0); e.y1 = Math.max(e.y1, w.y1); e.conf = Math.min(e.conf, w.conf); e.sure = e.sure && w.sure && e.conf >= 85; } else { const close = e && w.x0 - e.x1 < h * 0.2 && /[a-z]$/.test(e.text) && /^[a-z]/.test(w.text); if (close) e.sure = false; /* no space is that narrow: one word in two pieces */ out.push(close ? { ...w, sure: false } : { ...w }); } }
   for (const w of out) w.text = w.text.replace(/^([A-Za-z]{2,})(\d)/, "$1 $2");
   // "5 MG" can come out as "SMG" or "S MG". A dose without a clear number in front of it is never passed on as certain.
-  out.forEach((w, i) => { if (/[[\]{}|_~]/.test(w.text)) w.sure = false; /* no label prints these: it is the edge of a sticker, or half a letter */ if (/^[oOlISsBgqzZ]{1,3}[.,]?$/.test(w.text) && !/^(I|IS|SO|GO|so|ill)[.,]?$/.test(w.text)) w.sure = false; /* "90" in some faces looks just like "go" */ if (/^[SOQDIlBZGTE|!]{1,4}(MG|MCG|ML)[.,]?$/.test(w.text)) w.sure = false; if (/^(MG|MCG|ML)[.,]?$/i.test(w.text) && !/\d$/.test(out[i - 1]?.text ?? "")) { w.sure = false; if (out[i - 1]) out[i - 1].sure = false; } }); return out;
+  out.forEach((w, i) => { if (/[[\]{}|_~]|[a-z][:;][a-z]/i.test(w.text) || /^[b-z][.,]?$/.test(w.text) || /^(qty|rx)[a-z]/i.test(w.text)) w.sure = false; /* no label prints these: it is the edge of a sticker, half a letter, a piece of a word, or "Qty 90" read as "Qtygo" */ if (/^[oOlISsBgqzZ]{1,3}[.,]?$/.test(w.text) && !/^(I|IS|SO|GO|so|ill)[.,]?$/.test(w.text)) w.sure = false; /* "90" in some faces looks just like "go" */ if (/^[SOQDIlBZGTE|!]{1,4}(MG|MCG|ML)[.,]?$/.test(w.text)) w.sure = false; if (/^(MG|MCG|ML)[.,]?$/i.test(w.text) && !/\d$/.test(out[i - 1]?.text ?? "")) { w.sure = false; if (out[i - 1]) out[i - 1].sure = false; } }); return out;
 }
 
 /** Words -> lines -> panels, name of the product first, then round the can to the right. */
@@ -181,10 +181,16 @@ export function unread({ g, W, H }, found, few = false) {
 /** Words that may have lost a letter: at the ends of a label that was not turned all the way round, and on a join that does not fit well.
  * When the join fits fairly well, a long word that was read clearly is safe; a number never is, because a doubled or lost digit still looks like a number. */
 export const cuts = ({ width, whole = true, join }) => (w) => { const room = (w.y1 - w.y0) * 0.6; return (!whole && (w.x0 < room || w.x1 > width - room)) || (!!join && join.like < 0.93 && w.x0 < join.x + 3 && w.x1 > join.x - 3 && (join.like < 0.8 || digit(w.text) || letters(w.text) < 4 || w.conf < 90)); };
+/** Whether print stands right beside a word and belongs to no word at all: "INISH" with an F in front of it, wiped out where the light changed.
+ *  Every column is looked at from top to bottom, so a change of light from left to right does not count as print. */
+export function frayed({ g, W, H }, w, all) {
+  const h = w.y1 - w.y0, y0 = Math.max(0, Math.round(w.y0)), y1 = Math.min(H, Math.round(w.y1)), high = (x) => { let lo = 255, hi = 0; for (let y = y0; y < y1; y++) { const v = g[y * W + x]; if (v < lo) lo = v; if (v > hi) hi = v; } return hi - lo; }, cols = (a, b) => { const o = []; for (let x = Math.max(0, Math.round(a)); x <= Math.min(W - 1, Math.round(b)); x++) o.push(x); return o; };
+  const inside = cols(w.x0, w.x1), most = inside.map(high).sort((a, b) => a - b)[Math.floor(inside.length * 0.7)] ?? 0, free = (x) => !all.some((o) => o !== w && x > o.x0 - h * 0.1 && x < o.x1 + h * 0.1 && Math.min(o.y1, w.y1) - Math.max(o.y0, w.y0) > h * 0.3);
+  return [cols(w.x0 - h * 0.5, w.x0 - h * 0.1), cols(w.x1 + h * 0.1, w.x1 + h * 0.5)].some((side) => side.filter((x) => free(x) && high(x) > most * 0.5).length >= Math.max(2, h * 0.08));
+}
 /** `see(picture, one)` hands a picture to the reader; `one` says it holds a single block of print. */
 export async function read(label, see) {
-  const edge = cuts(label);
-  const page = clean(label), look = async (by, box, one, from = page) => { const p = piece(from, by, box); return words(await see(p, one), p); }, even = flatten(label), third = piece(even, Math.min(2.4, 4400 / label.width)), [big, less, colours] = await Promise.all([look(1.5), look(0.75), see(third, false)]), plain = agree(big, less);
+  const page = clean(label), look = async (by, box, one, from = page) => { const p = piece(from, by, box); return words(await see(p, one), p); }, even = flatten(label), edge = cuts(label), third = piece(even, Math.min(2.4, 4400 / label.width)), [big, less, colours] = await Promise.all([look(1.5), look(0.75), see(third, false)]), plain = agree(big, less);
   const better = (w) => plain.every((o) => over(o, w) <= 0.3 || w.conf > o.conf + 20), extra = words(colours, third).filter(better).map((w) => ({ ...w, line: `f${w.line}`, sure: false, flat: true })), first = [...plain.filter((o) => !extra.some((w) => over(o, w) > 0.3)), ...extra], rough = panels(first, label.width, label.paper);
   const looked = await Promise.all(rough.map(async (p) => {
     const h = middle(p.lines.flatMap((l) => l.words.map(() => l.h))), pad = h * 0.7, box = { x0: p.x0 - pad, y0: p.y0 - pad, x1: p.x1 + pad, y1: p.y1 + pad }, inside = first.filter((w) => p.lines.some((l) => l.words.some((q) => over(q, w) > 0.5)));
@@ -200,7 +206,7 @@ export async function read(label, see) {
     const { q, left, right, above } = single[i], best = list.sort((a, b) => b.conf - a.conf)[0], said = best?.conf >= 40 && letters(best.text) <= 3 ? best.text : q.n === 1 && q.x1 - q.x0 < q.h * 0.4 ? "1" : null;
     if (said) once.push({ text: /^[Il|!]$/.test(said) ? "1" : said, conf: 60, sure: false, line: null, kept: true, x0: q.x0, y0: q.y0, x1: q.x1, y1: q.y1 }); else for (const w of left || right ? [left, right] : [above]) if (w) w.sure = false;
   });
-  const all = panels(once, label.width, label.paper), every = all.flatMap((p) => p.lines.flatMap((l) => l.words)); for (const w of every) if (edge(w)) w.sure = false;
+  const all = panels(once, label.width, label.paper), every = all.flatMap((p) => p.lines.flatMap((l) => l.words)); for (const w of every) if (edge(w) || frayed(page, w, every)) w.sure = false;
   return { panels: all, words: every.length, doubted: every.filter((w) => !w.sure).length };
 }
 /** Lines that belong together: the same size and close under each other. A warning on two lines is one warning, and must never be said by half. */

@@ -1,4 +1,4 @@
-import test from "node:test"; import assert from "node:assert/strict"; import { cuts, agree, check, clean, panels, piece, read, text, unrule, words } from "../src/core/read.js";
+import test from "node:test"; import assert from "node:assert/strict"; import { frayed, cuts, agree, check, clean, panels, piece, read, text, unrule, words } from "../src/core/read.js";
 const W = (text, x, y, h = 24, conf = 96, line = 0) => ({ text, conf, line, x0: x, x1: x + text.length * h * 0.5, y0: y, y1: y + h, sure: true });
 const row = (t, x, y, h, line) => { let at = x; return t.split(" ").map((s) => { const w = W(s, at, y, h, 96, line); at = w.x1 + h * 0.3; return w; }); };
 
@@ -32,5 +32,10 @@ test("a word at the end of a label that was not turned all the way round is neve
   const w = (x0, x1, text = "TABLETS", conf = 96) => ({ text, conf, x0, x1, y0: 100, y1: 140 }), part = cuts({ width: 1000, whole: false }), all = cuts({ width: 1000, whole: true, join: { x: 500, like: 0.99 } }), torn = cuts({ width: 1000, whole: true, join: { x: 500, like: 0.7 } }), fair = cuts({ width: 1000, whole: true, join: { x: 500, like: 0.9 } });
   assert.ok(!fair(w(450, 550)), "a long clear word"); assert.ok(fair(w(450, 550, "120")) && fair(w(450, 550, "MG")) && fair(w(450, 550, "TABLETS", 80)), "a number, a short word, a word read badly"); assert.ok(!fair(w(100, 200, "120")));
   assert.deepEqual([w(4, 90), w(300, 420), w(900, 995)].map(part), [true, false, true]); assert.deepEqual([w(4, 90), w(480, 560), w(900, 995)].map(all), [false, false, false]);
-  assert.deepEqual([w(480, 560), w(520, 600)].map(torn), [true, false], "a word across a join that does not fit well is doubted, its neighbour is not");
+  assert.deepEqual([w(480, 560), w(560, 640)].map(torn), [true, false], "a word across a join that does not fit well is doubted, its neighbour is not");
+});
+test("a word with a piece of a letter left over beside it is never passed off as certain", () => {
+  const W = 300, H = 60, g = new Float32Array(W * H).fill(230), bar = (x0, x1) => { for (let y = 15; y < 45; y++) for (let x = x0; x < x1; x++) g[y * W + x] = 30; }, w = { x0: 100, x1: 200, y0: 15, y1: 45 }; for (let x = 100; x < 200; x += 12) bar(x, x + 6);
+  assert.equal(frayed({ g, W, H }, w, [w]), false); for (let y = 0; y < H; y++) for (let x = 0; x < 98; x++) g[y * W + x] = 120; assert.equal(frayed({ g, W, H }, w, [w]), false, "a change of light is not print");
+  for (let y = 15; y < 45; y++) for (let x = 91; x < 96; x++) g[y * W + x] = 30 + (y % 9 > 4 ? 90 : 0); assert.equal(frayed({ g, W, H }, w, [w]), true, "the end of a letter"); const e = { x0: 60, x1: 97, y0: 15, y1: 45 }; assert.equal(frayed({ g, W, H }, w, [w, e]), false, "the next word");
 });

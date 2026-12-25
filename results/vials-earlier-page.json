@@ -1,0 +1,318 @@
+[
+ {
+  "id": "can-108",
+  "whole": true,
+  "words": 57,
+  "read": 57,
+  "said": 57,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ },
+ {
+  "id": "can-109",
+  "whole": true,
+  "words": 57,
+  "read": 57,
+  "said": 57,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ },
+ {
+  "id": "can-110",
+  "whole": true,
+  "words": 62,
+  "read": 62,
+  "said": 61,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ },
+ {
+  "id": "can-111",
+  "whole": true,
+  "words": 63,
+  "read": 63,
+  "said": 63,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ },
+ {
+  "id": "can-112",
+  "whole": true,
+  "words": 55,
+  "read": 55,
+  "said": 55,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ },
+ {
+  "id": "can-113",
+  "whole": true,
+  "words": 59,
+  "read": 59,
+  "said": 59,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ },
+ {
+  "id": "can-114",
+  "whole": true,
+  "words": 58,
+  "read": 55,
+  "said": 58,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": [
+   "Qty 30   Refills 1   Discard after 08/20/2027"
+  ]
+ },
+ {
+  "id": "can-115",
+  "whole": true,
+  "words": 59,
+  "read": 51,
+  "said": 52,
+  "doubted": 3,
+  "wrong": 1,
+  "wrongWords": [
+   "cme"
+  ],
+  "wrongUnmarked": [],
+  "missed": [
+   "Round white tablet",
+   "Dr. Lindqvist",
+   "Questions? Ask",
+   "your pharmacist."
+  ]
+ },
+ {
+  "id": "can-116",
+  "whole": true,
+  "words": 57,
+  "read": 57,
+  "said": 57,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ },
+ {
+  "id": "can-117",
+  "whole": true,
+  "words": 57,
+  "read": 57,
+  "said": 57,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ },
+ {
+  "id": "can-118",
+  "whole": true,
+  "words": 62,
+  "read": 62,
+  "said": 62,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ },
+ {
+  "id": "can-119",
+  "whole": true,
+  "words": 63,
+  "read": 63,
+  "said": 63,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ },
+ {
+  "id": "can-120",
+  "whole": true,
+  "words": 55,
+  "read": 55,
+  "said": 55,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ },
+ {
+  "id": "can-121",
+  "whole": true,
+  "words": 59,
+  "read": 59,
+  "said": 58,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ },
+ {
+  "id": "can-122",
+  "whole": true,
+  "words": 58,
+  "read": 58,
+  "said": 58,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ },
+ {
+  "id": "can-123",
+  "whole": true,
+  "words": 59,
+  "read": 59,
+  "said": 59,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ },
+ {
+  "id": "can-124",
+  "whole": true,
+  "words": 57,
+  "read": 57,
+  "said": 57,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ },
+ {
+  "id": "can-125",
+  "whole": true,
+  "words": 57,
+  "read": 57,
+  "said": 57,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ },
+ {
+  "id": "can-126",
+  "whole": false,
+  "words": 62,
+  "read": 45,
+  "said": 50,
+  "doubted": 9,
+  "wrong": 3,
+  "wrongWords": [
+   "55)",
+   "\"ABLETS",
+   "NE"
+  ],
+  "wrongUnmarked": [],
+  "missed": [
+   "Hollis Family Drug",
+   "659 Alder St  (555) 0192",
+   "Rx 7764070",
+   "PRISCILLA WAINWRIGHT",
+   "TAKE 3 TABLETS DAILY",
+   "FOR 10 DAYS, THEN 2 DAILY",
+   "SERTAPINE 25 MG TABLET",
+   "Qty 30   Refills 0   Discard after 02/24/2027"
+  ]
+ },
+ {
+  "id": "can-127",
+  "whole": true,
+  "words": 63,
+  "read": 63,
+  "said": 63,
+  "doubted": 2,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ },
+ {
+  "id": "can-128",
+  "whole": true,
+  "words": 55,
+  "read": 52,
+  "said": 55,
+  "doubted": 4,
+  "wrong": 1,
+  "wrongWords": [
+   "a"
+  ],
+  "wrongUnmarked": [],
+  "missed": [
+   "temperature.",
+   "Questions? Ask",
+   "your pharmacist."
+  ]
+ },
+ {
+  "id": "can-129",
+  "whole": true,
+  "words": 59,
+  "read": 59,
+  "said": 59,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ },
+ {
+  "id": "can-130",
+  "whole": true,
+  "words": 58,
+  "read": 58,
+  "said": 58,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ },
+ {
+  "id": "can-131",
+  "whole": true,
+  "words": 59,
+  "read": 59,
+  "said": 59,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "missed": []
+ }
+]
