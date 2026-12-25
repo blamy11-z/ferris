@@ -6,6 +6,7 @@
 <meta name="description" content="Turn a pill bottle once in front of your camera. Ferris lays the whole label flat, in large print, and reads it aloud.">
 <meta property="og:title" content="Ferris: unroll the label"><meta property="og:description" content="Turn a pill bottle once in front of your camera. The whole label comes out flat, large and spoken."><meta property="og:image" content="/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff"><link rel="icon" href="/icon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
@@ -32,7 +33,7 @@
 
 <section class="wrap toll">
   <h2><b>97%</b> had trouble reading the label</h2>
-  <div><p class="big">That is from a study of 156 people over 65 with low vision. 80% of them were already using an optical aid.</p>
+  <div><p class="big">That is from a study of 156 people aged 65 and over with low vision. 80% of them were already using an optical aid.</p>
   <p class="small"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3404330/">McCann and others, 2012</a>, British Journal of General Practice</p></div>
   <div><p class="big">People who cannot read the label report taking “the wrong medication, the wrong amount, at the wrong time.”</p>
   <p class="small"><a href="https://www.access-board.gov/rx.html">U.S. Access Board working group, 2013</a></p></div>
@@ -62,12 +63,13 @@
       <div class="live"><p class="turned"><span id="degrees">0</span>°<span class="of"> of 360</span></p><p id="say" role="status" aria-live="polite"></p><div class="gauge" id="gauge"></div><div class="grow"><canvas id="strip" width="8" height="8" aria-label="The label so far"></canvas></div><button class="btn line" id="stop" hidden>Stop here</button></div>
     </div>
   </div>
+  <noscript><p class="problem">The scanner needs JavaScript. Turn it on in your browser, then open this page again.</p></noscript>
   <div class="problem" id="problem" role="alert" hidden></div>
   <p class="small">The picture stays on this device. Nothing is uploaded, and nothing is kept when you close the page. To read your own bottle aloud, a computer first downloads a voice of <!-- voice --> MB, once. A phone uses its own voice.</p>
 </div></section>
 
 <section class="result" id="result" hidden>
-  <div class="wrap"><h3 tabindex="-1">Here is the whole label</h3><p id="summary"></p></div>
+  <div class="wrap"><h3 id="title" tabindex="-1">Here is the whole label</h3><p id="summary"></p></div>
   <div class="sheet" id="sheet" tabindex="0" aria-label="The flat label. Scroll sideways to see all of it."><div class="paper" id="paper"><canvas id="flat"></canvas></div></div>
   <div class="wrap desk">
     <div class="tools pair"><button class="btn" id="aloud">Read it aloud</button><button class="btn plain" id="bigger">Bigger words</button></div><form id="finder"><label for="find">Find a word</label><input id="find" type="search" placeholder="aspirin" autocomplete="off"><button class="btn plain">Find</button></form>
@@ -108,7 +110,7 @@
 </div></section>
 
 <section class="close" id="close">
-  <canvas id="bare" role="img" aria-label="The same pill bottle, now without its label."></canvas>
+  <canvas id="bare" role="img" aria-label="The same pill bottle, standing upright with its label on."></canvas>
   <div class="wrap"><h2>Pick a bottle and turn it once</h2><a class="btn" href="#scan">Scan a bottle</a></div>
 </section>
 </main>

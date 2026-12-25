@@ -15,8 +15,16 @@ test("a step at the join is measured and eased out", () => {
   const { strip, full, cols } = bottle({ step: 8, lap: 90 }), join = 40;
   // How high the strokes stand on average in the columns [from, to): the same on both sides of a good join.
   const height = (s, from, to) => { let n = 0, m = 0; for (let c = from; c < to; c++) for (let r = 10; r < 110; r++) if (s.sum[(r * s.cols + c) * 3] < 100) { n += r; m++; } return n / m; }, gap = (s) => height(s, join + full - 23, join + full) - height(s, join, join + 23);
-  const out = meet(strip, join, full, 0, cols - 1), was = Math.abs(height(strip, full + 2, full + 48) - height(strip, 2, 48)); assert.ok(Math.abs(was - 8) < 0.6, `made with a step of ${was}`);
-  assert.ok(Math.abs(gap(out)) < Math.abs(gap(strip)) * 0.4, `${gap(strip)} -> ${gap(out)}`); const level = bottle({ lap: 90 }).strip; assert.equal(meet(level, join, full, 0, cols - 1), level, "a level strip is left alone");
+  const { strip: out, full: lap } = meet(strip, join, full, 0, cols - 1), was = Math.abs(height(strip, full + 2, full + 48) - height(strip, 2, 48)); assert.ok(Math.abs(was - 8) < 0.6, `made with a step of ${was}`);
+  assert.ok(Math.abs(gap(out)) < Math.abs(gap(strip)) * 0.4, `${gap(strip)} -> ${gap(out)}`); const level = bottle({ lap: 90 }).strip, same = meet(level, join, full, 0, cols - 1); assert.equal(lap, full, "nothing to mend sideways"); assert.ok(same.strip === level && same.full === full, "a level strip is left alone");
+});
+test("a lap measured a little too long or too short is mended at the join, so that no digit is printed twice", () => {
+  // Print that never repeats, laid down with a true lap of `real` columns, while the tracker says 600.
+  const said = 600, rows = 120, scale = said / (2 * Math.PI), dark = (u, r) => Math.sin(u * 0.31) + Math.sin(u * 0.083 + (r >> 4) * 1.7) > 0.6;
+  for (const real of [594, 600, 607]) {
+    const cols = said + 90, sum = new Float32Array(cols * rows * 3), weight = new Float32Array(cols * rows).fill(1); for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) sum.fill(dark(c % real, r) ? 30 : 240, (r * cols + c) * 3, (r * cols + c) * 3 + 3);
+    const out = meet({ cols, rows, scale, sum, weight }, 40, said, 0, cols - 1); assert.equal(out.full, real); assert.ok(out.join > 0.95, `alike ${out.join}`);
+  }
 });
 test("white on red and black on yellow both become black on white", () => {
   const w = 320, h = 120, data = new Uint8ClampedArray(w * h * 4).fill(255); const box = (x0, y0, x1, y1, c) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) data.set([...c, 255], (y * w + x) * 4); };

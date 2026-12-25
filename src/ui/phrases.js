@@ -1,5 +1,9 @@
 // Everything Ferris says that is known beforehand. scripts/clips.mjs records each sentence once, so help is spoken at once and on every device.
 export const WORDS = { look: "Hold the bottle inside the frame and turn it slowly.", turn: "Keep turning.", lost: "I lost the print for a moment. Turn more slowly.", fast: "Too fast. Turn more slowly.", still: "Keep turning.", dark: "It is too dark to see the label. Move closer to a lamp.", closed: "That is one full turn. You can stop." };
+// The first words when the label is not whole, and the first words of an answer.
+export const PART = "This is only part of the label. Turn the bottle all the way round to get the rest.", TORN = "I could not find where the label starts again. A part may be missing or said twice.";
+export const YES = "Yes, it is on this label.", NO = "I did not find it. Look at the label too, because I can misread.", UNSURE = "I did not find it. Some words are marked as not sure, so look at the label too.";
+export const NOTURN = "I do not see a bottle turning yet. Hold it inside the frame and turn it slowly in one place.";
 export const SEEK = "Looking for the bottle.", GOT = "Got it. Laying the label flat.", FLAT = "Laying the label flat.";
 export const TROUBLE = {
   none: ["This browser gives no camera.", "Film one slow turn with your phone and choose the video here."],
@@ -23,6 +27,5 @@ export const SAMPLE = [
   "do not crush or chew.",
   "214 Alder street, Dayton, Ohio 4 5 4 0 2, phone 9 3 7, 5 5 5, 0 1 4 2, prescription number 4 4 7 1 9 0 2, doctor R. Pruitt",
   "0 4 4 7 1 9 0 2 6",
-  "“aspirin” is on this label. It says: do not take with aspirin.",
 ];
-export const ALL = [...new Set([...SAMPLE, ...Object.values(WORDS), SEEK, GOT, FLAT, ...Object.values(TROUBLE).flat()])];
+export const ALL = [...new Set([...SAMPLE, ...Object.values(WORDS), SEEK, GOT, FLAT, PART, TORN, YES, NO, UNSURE, NOTURN, ...Object.values(TROUBLE).flat()])];

@@ -1,4 +1,4 @@
-import test from "node:test"; import assert from "node:assert/strict"; import { agree, check, clean, panels, piece, read, text, unrule, words } from "../src/core/read.js";
+import test from "node:test"; import assert from "node:assert/strict"; import { cuts, agree, check, clean, panels, piece, read, text, unrule, words } from "../src/core/read.js";
 const W = (text, x, y, h = 24, conf = 96, line = 0) => ({ text, conf, line, x0: x, x1: x + text.length * h * 0.5, y0: y, y1: y + h, sure: true });
 const row = (t, x, y, h, line) => { let at = x; return t.split(" ").map((s) => { const w = W(s, at, y, h, 96, line); at = w.x1 + h * 0.3; return w; }); };
 
@@ -28,3 +28,8 @@ test("a line whose words were found in different looks is still one line, in the
   assert.equal(p.length, 1); assert.deepEqual(p[0].lines.map((l) => l.words.map((w) => w.text).join(" ")), ["MAY CAUSE DROWSINESS.", "USE CARE WHEN DRIVING."]); });
 test("two stickers side by side are not run together", () => { const at = (t, x0, x1, y, line) => ({ text: t, conf: 95, line, x0, x1, y0: y, y1: y + 17, sure: true });
   assert.equal(panels([at("TAKE", 0, 60, 50, 1), at("WITH", 68, 120, 50, 1), at("FOOD", 128, 190, 50, 1), at("SHAKE", 225, 300, 50, 2), at("WELL", 308, 370, 50, 2)], 1347, 30).length, 2); });
+test("a word at the end of a label that was not turned all the way round is never passed off as certain", () => {
+  const w = (x0, x1) => ({ x0, x1, y0: 100, y1: 140 }), part = cuts({ width: 1000, whole: false }), all = cuts({ width: 1000, whole: true, join: { x: 500, like: 0.99 } }), torn = cuts({ width: 1000, whole: true, join: { x: 500, like: 0.8 } });
+  assert.deepEqual([w(4, 90), w(300, 420), w(900, 995)].map(part), [true, false, true]); assert.deepEqual([w(4, 90), w(480, 560), w(900, 995)].map(all), [false, false, false]);
+  assert.deepEqual([w(480, 560), w(520, 600)].map(torn), [true, false], "a word across a join that does not fit well is doubted, its neighbour is not");
+});

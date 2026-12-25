@@ -89,7 +89,7 @@ function tidy(row, h) {
     if (e && w.x0 - e.x1 < h * 0.09 && /[A-Za-z0-9]$/.test(e.text) && /^[A-Za-z0-9]/.test(w.text)) { e.text += w.text; e.x1 = w.x1; e.y0 = Math.min(e.y0, w.y0); e.y1 = Math.max(e.y1, w.y1); e.conf = Math.min(e.conf, w.conf); e.sure = e.sure && w.sure && e.conf >= 85; } else out.push({ ...w }); }
   for (const w of out) w.text = w.text.replace(/^([A-Za-z]{2,})(\d)/, "$1 $2");
   // "5 MG" can come out as "SMG" or "S MG". A dose without a clear number in front of it is never passed on as certain.
-  out.forEach((w, i) => { if (/^[oOlISsBgqzZ]{1,3}[.,]?$/.test(w.text) && !/^(I|IS|SO|GO|so|ill)[.,]?$/.test(w.text)) w.sure = false; /* "90" in some faces looks just like "go" */ if (/^[SOQDIlBZGTE|!]{1,4}(MG|MCG|ML)[.,]?$/.test(w.text)) w.sure = false; if (/^(MG|MCG|ML)[.,]?$/i.test(w.text) && !/\d$/.test(out[i - 1]?.text ?? "")) { w.sure = false; if (out[i - 1]) out[i - 1].sure = false; } }); return out;
+  out.forEach((w, i) => { if (/[[\]{}|_~]/.test(w.text)) w.sure = false; /* no label prints these: it is the edge of a sticker, or half a letter */ if (/^[oOlISsBgqzZ]{1,3}[.,]?$/.test(w.text) && !/^(I|IS|SO|GO|so|ill)[.,]?$/.test(w.text)) w.sure = false; /* "90" in some faces looks just like "go" */ if (/^[SOQDIlBZGTE|!]{1,4}(MG|MCG|ML)[.,]?$/.test(w.text)) w.sure = false; if (/^(MG|MCG|ML)[.,]?$/i.test(w.text) && !/\d$/.test(out[i - 1]?.text ?? "")) { w.sure = false; if (out[i - 1]) out[i - 1].sure = false; } }); return out;
 }
 
 /** Words -> lines -> panels, name of the product first, then round the can to the right. */
@@ -128,8 +128,11 @@ export function check(second, first) {
   return out;
 }
 
+/** Words that may have lost a letter: at the ends of a label that was not turned all the way round, and on a join that does not fit well. */
+export const cuts = ({ width, whole = true, join }) => (w) => { const room = (w.y1 - w.y0) * 0.6; return (!whole && (w.x0 < room || w.x1 > width - room)) || (!!join && join.like < 0.93 && w.x0 < join.x + 3 && w.x1 > join.x - 3); };
 /** `see(picture, one)` hands a picture to the reader; `one` says it holds a single block of print. */
 export async function read(label, see) {
+  const edge = cuts(label);
   const page = clean(label), look = async (by, box, one, from = page) => { const p = piece(from, by, box); return words(await see(p, one), p); }, even = flatten(label), third = piece(even, Math.min(2.4, 4400 / label.width)), [big, less, colours] = await Promise.all([look(1.5), look(0.75), see(third, false)]), plain = agree(big, less);
   const better = (w) => plain.every((o) => over(o, w) <= 0.3 || w.conf > o.conf + 20), extra = words(colours, third).filter(better).map((w) => ({ ...w, line: `f${w.line}`, sure: false, flat: true })), first = [...plain.filter((o) => !extra.some((w) => over(o, w) > 0.3)), ...extra], rough = panels(first, label.width, label.paper);
   const looked = await Promise.all(rough.map(async (p) => {
@@ -137,7 +140,7 @@ export async function read(label, see) {
     return check(await look(Math.max(0.5, Math.min(4, 38 / h)), box, true, inside.filter((w) => w.flat).length * 2 > inside.length ? even : page), inside).map((w) => ({ ...w, line: w.line == null ? null : `p-${p.x0 | 0}-${p.y0 | 0}-${w.line}` }));
   })); const done = looked.flat();
   const key = new Map(); for (const w of done) if (w.line != null) { const k = w.line.split("-").slice(1).join("-"); if (!key.has(k)) key.set(k, key.size); w.line = key.get(k); }
-  const once = done.filter((w, i) => !done.some((o, j) => j !== i && over(o, w) > 0.55 && (o.conf > w.conf || (o.conf === w.conf && j < i)))), all = panels(once, label.width, label.paper), every = all.flatMap((p) => p.lines.flatMap((l) => l.words));
+  const once = done.filter((w, i) => !done.some((o, j) => j !== i && over(o, w) > 0.55 && (o.conf > w.conf || (o.conf === w.conf && j < i)))), all = panels(once, label.width, label.paper), every = all.flatMap((p) => p.lines.flatMap((l) => l.words)); for (const w of every) if (edge(w)) w.sure = false;
   return { panels: all, words: every.length, doubted: every.filter((w) => !w.sure).length };
 }
 /** Lines that belong together: the same size and close under each other. A warning on two lines is one warning, and must never be said by half. */

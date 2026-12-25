@@ -1,6 +1,6 @@
 import { calibrate, density, findMoving } from "./unroll.js";
 import { Follower } from "./follow.js";
-import { changing, grey, only, scan, scaled, STEP } from "./scan.js";
+import { change, changing, coarse, grey, lively, moving, only, scan, scaled, STEP } from "./scan.js";
 import { cutLabel } from "./cut.js";
 import { Strip } from "./strip.js";
 
@@ -19,7 +19,7 @@ const deg = (r) => (r * 180) / Math.PI;
 export class Live {
   constructor(W, H, { least = 20, most = 260, again = [45, 80, 115], tail = 14 } = {}) {
     this.W = W; this.H = H; this.by = Math.max(1, Math.round(Math.max(W, H) / 450)); this.w = (W / this.by) | 0; this.h = (H / this.by) | 0;
-    this.least = least; this.most = most; this.again = [...again]; this.tail = tail; this.frames = []; this.small = []; this.poses = []; this.phase = "look"; this.follower = null; this.moved = 0; this.tried = 0; this.speeds = []; this.times = []; this.thin = 0;
+    this.least = least; this.most = most; this.again = [...again]; this.tail = tail; this.frames = []; this.small = []; this.poses = []; this.phase = "look"; this.follower = null; this.tried = 0; this.speeds = []; this.times = []; this.thin = 0; this.changes = []; this.rough = []; this.before = null; this.idle = 0; this.rest = 0; this.waited = 0; this.clock = 0;
   }
   /** Steps between picture i and the one before it. */
   gap(i) { return i ? Math.max(0.2, Math.min(24, (this.times[i] - this.times[i - 1]) / STEP)) : 1; }
@@ -31,21 +31,28 @@ export class Live {
   /** A slow hand needs more room: every second picture goes, and from then on half as many are taken. */
   halve() {
     const keep = (_, i) => i % 2 === 0; this.shown = Math.ceil((this.shown ?? 0) / 2); this.tried >>= 1; this.thin++;
-    for (const k of ["frames", "small", "times"]) this[k] = this[k].filter(keep); if (this.follower) this.poses = this.poses.filter(keep);
+    for (const k of ["frames", "small", "rough", "times"]) this[k] = this[k].filter(keep); if (this.follower) this.poses = this.poses.filter(keep);
   }
   /** rgba: one picture, W x H. time: when it was taken, in milliseconds. Returns what a screen or a voice needs to know. */
   add(rgba, time = this.times.length ? this.times.at(-1) + STEP : 0) {
-    if (this.phase === "closed") return this.status(); if (this.thin && time - this.times.at(-1) < STEP * (2 ** this.thin - 0.5)) return this.status();
+    if (this.phase === "closed") return this.status(); const lapse = time - this.clock; this.clock = time; time -= this.idle; if (this.thin && time - this.times.at(-1) < STEP * (2 ** this.thin - 0.5)) return this.status();
+    const s = grey(rgba, this.W, this.H, this.by), c = coarse(s, this.w, this.h), last = this.rough.at(-1); if (this.before) { this.changes.push(change(this.before, c)); if (this.changes.length > 120) this.changes.shift(); } this.before = c; this.light = mean(s);
+    if (this.changes.length > 12 && change(last, c) < lively(this.changes)) { this.rest++; this.waited += lapse; return this.status(); } // the bottle stands still: no new picture
+    if (this.rest > 7) { this.idle += this.waited; time -= this.waited; } this.rest = 0; this.waited = 0; // after a real stop the turn goes on where it was; after a hiccup of the camera it has gone on in the meantime
     if (this.frames.length >= this.most && !this.ends) { if (this.thin > 1) return this.status(); this.halve(); }
-    const s = grey(rgba, this.W, this.H, this.by), last = this.small.at(-1); this.frames.push(rgba); this.small.push(s); this.times.push(time);
-    this.light = mean(s); this.moved = last ? 0.7 * this.moved + 0.3 * change(last, s) : 0;
+    this.frames.push(rgba); this.small.push(s); this.rough.push(c); this.times.push(time);
     if (this.follower) { this.follow(s); if (this.small.length >= this.again[0]) { this.again.shift(); this.find(); } if (this.small.length >= 45) this.trim(this.small.length === 45 ? 0 : this.frames.length - 1); this.watch(); }
     else if (this.small.length >= this.least && this.small.length - this.tried >= 6) this.find();
     return this.status();
   }
+  /** Drops the pictures from before the turn began. */
+  wake() {
+    const keep = moving(this.rough); if (keep.length === this.small.length) return; let t = 0; const times = keep.map((i, k) => (k ? (t += this.times[i] - this.times[i - 1]) : 0)), gone = this.times.at(-1) - this.times[0] - t;
+    this.idle += gone; const first = this.times[0]; this.times = times.map((x) => x + first); for (const k of ["frames", "small", "rough"]) this[k] = keep.map((i) => this[k][i]); this.tried = Math.min(this.tried, this.small.length);
+  }
   /** Measures the can from the pictures so far. Done again as the turn goes on: more of the turn gives a better measure. */
   find() {
-    this.tried = this.small.length; const n = this.small.length, some = this.small.filter((_, i) => i % Math.ceil(n / 14) === 0), guess = findMoving(some, this.w, this.h);
+    if (!this.follower) this.wake(); if (this.small.length < this.least) return; this.tried = this.small.length; const n = this.small.length, some = this.small.filter((_, i) => i % Math.ceil(n / 14) === 0), guess = findMoving(some, this.w, this.h);
     if (!(guess.R > this.w * 0.08) || guess.bottom - guess.top < this.h * 0.12) return;
     const mask = changing(some, this.w, this.h, 8, n < 40 ? 4 : 6), live = this.small.map((f) => only(f, mask)), gap = Math.max(1, Math.round(n / 50) + (n < 40 ? 1 : 0)), at = [0.1, 0.3, 0.5, 0.7, 0.95].map((q) => Math.floor(q * (n - gap - 1)));
     const g = calibrate(at.map((i) => [live[i], live[i + gap]]), live.filter((_, i) => i % Math.ceil(n / 24) === 0), this.w, this.h, guess);
@@ -63,7 +70,7 @@ export class Live {
   }
   status() {
     const p = this.poses.at(-1), a = this.poses.map((q) => q.angle), span = a.length ? Math.max(...a) - Math.min(...a) : 0, held = this.poses.slice(-8), speed = this.speeds.length ? this.speeds.reduce((x, y) => x + y, 0) / this.speeds.length : 0;
-    let say = null; if (this.light < 35) say = "dark"; else if (this.phase === "turn" && held.length === 8 && held.filter((q) => q.held).length < 3) say = "lost"; else if (this.phase === "turn" && speed > 0.13) say = "fast"; else if (this.phase === "turn" && this.speeds.length === 8 && speed < 0.004) say = "still";
+    let say = null; if (this.light < 35) say = "dark"; else if (this.phase === "turn" && this.rest > 7) say = "still"; else if (this.phase === "turn" && held.length === 8 && held.filter((q) => q.held).length < 3) say = "lost"; else if (this.phase === "turn" && speed > 0.13) say = "fast"; else if (this.phase === "turn" && this.speeds.length === 8 && speed < 0.004) say = "still";
     return { phase: this.phase, say, angle: p ? deg(p.angle) : 0, way: a.length > 1 ? Math.sign(p.angle - a[0]) : 0, turned: Math.min(360, deg(span)), full: this.thin > 1 && this.frames.length >= this.most, count: this.frames.length };
   }
   /** The label so far, in colour, as an RGBA picture with a clear background where nothing has been seen. */
@@ -80,10 +87,10 @@ export class Live {
   }
 }
 
-/** One finished label, and whether the whole way round was seen. */
+/** One finished label, and whether the whole way round was seen. `torn`: it was turned far enough, but the place where it starts again was not found. */
 export function settle(r) {
-  const closed = r.loop.score > 0.5 && Math.abs(r.turnDeg - 360) < 12, label = cutLabel(r.strip, closed ? r.loop.turn : 0);
-  return { label, closed, degrees: label.degrees, held: r.held, scan: r };
+  const label = cutLabel(r.strip, r.loop.score > 0.5 && Math.abs(r.turnDeg - 360) < 12 ? r.loop.turn : 0), closed = label.whole;
+  return { label, closed, torn: !closed && label.degrees > 345, degrees: Math.min(360, label.degrees), held: r.held, scan: r };
 }
 const mean = (a) => { let s = 0; for (let i = 0; i < a.length; i += 7) s += a[i]; return s / Math.ceil(a.length / 7); };
-const change = (a, b) => { let s = 0; for (let i = 0; i < a.length; i += 5) s += Math.abs(a[i] - b[i]); return s / Math.ceil(a.length / 5); };
+

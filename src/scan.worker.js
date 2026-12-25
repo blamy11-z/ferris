@@ -11,7 +11,7 @@ onmessage = ({ data }) => {
   }
   if (data.type === "finish") {
     const n = live.frames.length; if (n < 20) return postMessage({ type: "result", problem: "short" });
-    try { const r = live.finish(), l = r.label; live = null; if (!(l.width > 40) || (r.degrees < 60 && !r.closed) || r.held < 0.35) return postMessage({ type: "result", problem: "nothing" }); postMessage({ type: "result", closed: r.closed, degrees: r.degrees, label: { data: l.data.buffer, width: l.width, height: l.height, paper: !!l.paper } }, [l.data.buffer]); }
+    try { const r = live.finish(), l = r.label; live = null; if (!(l.width > 40) || (r.degrees < 60 && !r.closed) || r.held < 0.35) return postMessage({ type: "result", problem: "nothing" }); postMessage({ type: "result", closed: r.closed, torn: r.torn, degrees: r.degrees, label: { data: l.data.buffer, width: l.width, height: l.height, paper: !!l.paper, whole: r.closed, join: l.join ?? null } }, [l.data.buffer]); }
     catch (e) { live = null; postMessage({ type: "result", problem: "nothing", detail: String(e) }); }
   }
 };

@@ -42,8 +42,21 @@ RX3 = [
  ("Canal Street Drug", "OTIS WARREN", "METOPRIL 37.5 MG TABLET", ["TAKE 1 TABLET TWICE DAILY", "WITH OR AFTER A MEAL"], ["DO NOT CRUSH", "CALL IF PULSE IS UNDER 50", "MAY MASK LOW SUGAR"]),
 ]
 FACES3 = [("segoeui.ttf", "segoeuib.ttf"), ("arial.ttf", "arialbd.ttf"), ("corbel.ttf", "corbelb.ttf"), ("times.ttf", "timesbd.ttf"), ("ARIALN.TTF", "ARIALNB.TTF"), ("Candara.ttf", "Candarab.ttf")]
+# From bottle 60 on: other texts and typefaces, written when the program was finished. Bottles 36-59 had been read again after every
+# change by then, and one rule came from looking at them, so they no longer count as a test.
+RX4 = [
+ ("Fairmont Pharmacy", "GLORIA HENSLEY", "BRISOVAN 4 MG TABLET", ["TAKE 1 TABLET BY MOUTH", "ONCE DAILY WITH DINNER"], ["AVOID GRAPEFRUIT", "MAY CAUSE BLURRED VISION", "DO NOT TAKE WITH IRON"]),
+ ("Dunmore Drug Co.", "EUGENE TRUJILLO", "KELMARIN 150 MG CAPSULE", ["TAKE 2 CAPSULES BY MOUTH", "EVERY 8 HOURS AS NEEDED"], ["DO NOT EXCEED 6 A DAY", "TAKE WITH PLENTY OF WATER", "MAY CAUSE HEADACHE"]),
+ ("Oak Park Rx", "PATRICIA LOWERY", "DOVENTRIL 0.125 MG TABLET", ["TAKE 1 TABLET BY MOUTH", "EVERY OTHER MORNING"], ["CHECK PULSE BEFORE USE", "DO NOT CHANGE BRANDS", "CALL IF YOU SEE HALOS"]),
+ ("Southgate Pharmacy", "RAYMOND FISCHER", "PAXOLIDE 500 MG TABLET", ["TAKE 1 TABLET TWICE DAILY", "UNTIL ALL ARE GONE"], ["AVOID THE SUN", "TAKE 2 HOURS BEFORE ANTACIDS", "SHAKING HANDS: CALL US"]),
+ ("Juniper Lane Drugs", "CONSTANCE BRIGGS", "HESTORAL 15 MG TABLET", ["TAKE 1/2 TABLET AT NOON", "AND 1 TABLET AT BEDTIME"], ["DO NOT DRINK ALCOHOL", "MAY IMPAIR DRIVING", "RETURN UNUSED TABLETS"]),
+ ("Waterfront Rx", "LEROY MCKINNEY", "QUENDOPINE 7.5 MG TABLET", ["TAKE 1 TABLET BY MOUTH", "ON TUESDAY AND FRIDAY"], ["NOT FOR DAILY USE", "KEEP YOUR LAB VISITS", "REPORT MOUTH SORES"]),
+ ("Birchwood Apothecary", "SYLVIA NAVARRO", "ORVASTEN 60 MG TABLET", ["TAKE 3 TABLETS BY MOUTH", "IN ONE DOSE FOR 5 DAYS"], ["TAKE IN THE MORNING", "WITH FOOD", "MAY RAISE BLOOD SUGAR"]),
+ ("Main and Fifth Drug", "ARNOLD PEMBERTON", "NUVEXTRIN 1,000 MCG TABLET", ["DISSOLVE 1 TABLET UNDER", "THE TONGUE EACH DAY"], ["DO NOT SWALLOW WHOLE", "KEEP TIGHTLY CLOSED", "STORE BELOW 77 DEGREES"]),
+]
+FACES4 = [("calibri.ttf", "calibrib.ttf"), ("GOTHIC.TTF", "GOTHICB.TTF"), ("trebuc.ttf", "trebucbd.ttf"), ("bahnschrift.ttf", "bahnschrift.ttf"), ("verdana.ttf", "verdanab.ttf"), ("arial.ttf", "arialbd.ttf")]
 def real(i):
-    rng = np.random.default_rng(1700 + i); shop, who, drug, sig, warn = RX3[i % 8]; reg, bold = FACES3[(i // 2) % 6]; gap = [22, 36, 48][i % 3]; pt = S / 54.0; w, h = round(math.radians(360 - gap) * S), 800; im = Image.new("RGB", (w, h), (250, 250, 248)); d = ImageDraw.Draw(im)
+    rng = np.random.default_rng(1700 + i); last = i >= 60; shop, who, drug, sig, warn = (RX4 if last else RX3)[i % 8]; reg, bold = (FACES4 if last else FACES3)[(i // 2) % 6]; gap = [22, 36, 48][i % 3]; pt = S / 54.0; w, h = round(math.radians(360 - gap) * S), 800; im = Image.new("RGB", (w, h), (250, 250, 248)); d = ImageDraw.Draw(im)
     f = lambda p, b=0: ImageFont.truetype(F + (bold if b else reg), round(p * pt)); ink = (18, 18, 22); col = [(20, 84, 140), (150, 30, 40), (20, 100, 80)][i % 3]; printed = []; x, y = 40, 26
     def row(t, p, b=0, fill=ink, step=1.24, wide=None, at=None):
         nonlocal y

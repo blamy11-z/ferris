@@ -5,35 +5,43 @@
 export function cutLabel(strip, turn) {
   const { cols, rows, scale, sum, weight, seen } = strip; let a = 0, b = cols - 1;
   while (a < b && seen[a] < 0.6) a++; while (b > a && seen[b] < 0.6) b--;
-  // How much print stands in each column: change from pixel to pixel up and down it, away from the rims.
+  // How much print stands in each column: change from pixel to pixel, up and down and sideways, away from the rims.
   const ink = new Float32Array(cols), r0 = Math.round(rows * 0.08), r1 = Math.round(rows * 0.92), at = (r, c) => { const i = r * cols + c; return weight[i] > 1e-6 ? sum[i * 3 + 1] / weight[i] : 0; };
-  for (let c = a; c <= b; c++) { let s = 0; for (let r = r0 + 2; r < r1; r += 2) { const v = Math.abs(at(r, c) - at(r - 2, c)); if (v > 12) s += v; } ink[c] = s; }
+  for (let c = a; c <= b; c++) { let s = 0; for (let r = r0 + 2; r < r1; r += 2) { const q = at(r, c), v = Math.abs(q - at(r - 2, c)), u = c > a + 1 ? Math.abs(q - at(r, c - 2)) : 0; if (v > 12) s += v; if (u > 12) s += u; } ink[c] = s; }
   const quiet = (from, to, wrap) => { // middle of the longest stretch without print
     const n = to - from, list = []; for (let i = 0; i < n; i++) list.push(ink[from + i]); const cutoff = [...list].sort((x, y) => x - y)[Math.floor(n * 0.08)] * 1.6 + 60;
     let best = 0, mid = 0, run = 0; for (let i = 0; i < n * (wrap ? 2 : 1); i++) { run = list[i % n] <= cutoff ? run + 1 : 0; if (run > best && run <= n) { best = run; mid = i - run / 2; } }
     return { col: from + (Math.round(mid) % n), wide: best };
   };
-  const full = Math.round(turn * scale), whole = full > 0 && b - a >= full;
+  let full = Math.round(turn * scale), join = 1; const whole = full > 0 && b - a >= full;
   if (!whole) return { ...pick(strip, Array.from({ length: b - a + 1 }, (_, i) => a + i)), whole: false, degrees: Math.round((((b - a) / scale) * 180) / Math.PI) };
   // Both ends of the strip show the same print. Change over from the first lap to the second where it is empty.
   const change = b - a > full ? quiet(a, Math.max(a + 2, b - full), false).col : a, lap = (c) => (c >= change + full ? c - full : c); let paper = sheet(strip, change, full);
   // On a bottle the join often falls on the bare plastic between the ends of the paper. Then there is nothing to mend.
-  if (!paper || paper.from + paper.wide > change + full) { strip = meet(strip, change, full, a, b); if (paper) paper = sheet(strip, change, full); }
-  if (paper) return { ...pick(strip, Array.from({ length: paper.wide }, (_, i) => lap(paper.from + i)), paper.top, paper.bottom), whole: true, degrees: 360, paper: Math.round(((paper.wide / scale) * 180) / Math.PI) };
+  if (!paper || paper.from + paper.wide > change + full) { ({ strip, full, join } = meet(strip, change, full, a, b)); if (paper) paper = sheet(strip, change, full); }
+  if (paper) return { ...pick(strip, Array.from({ length: paper.wide }, (_, i) => lap(paper.from + i)), paper.top, paper.bottom), whole: true, degrees: 360, paper: Math.round(((paper.wide / scale) * 180) / Math.PI), join: seam((change - paper.from + 2 * full) % full, paper.wide, join) };
   const start = quiet(change, change + full, true).col;
-  return { ...pick(strip, Array.from({ length: full }, (_, i) => lap(start + i))), whole: true, degrees: 360 };
+  return { ...pick(strip, Array.from({ length: full }, (_, i) => lap(start + i))), whole: true, degrees: 360, join: seam((change - start + 2 * full) % full, full, join) };
 }
+/** Where the end of the lap meets its start, and how alike the two are there. Null when that place is not on the label. */
+const seam = (x, wide, like) => (x < wide ? { x, like } : null);
 /**
- * A hand shakes, so after one lap the same print can stand a little higher or lower than before, and the join gets a
- * step in it. The step is measured at the join and eased out over a short way on both sides of it.
+ * The end of the lap has to meet its start. The turn as a whole is known, but right at the join the same print can still
+ * stand a little to the side, higher or lower than one lap before, and then a digit is printed twice or cut in half.
+ * So the join is measured once more in the full picture. Sideways the lap is made that much longer or shorter; up and
+ * down the step is eased out over a short way on both sides.
  */
 export function meet(strip, join, full, a, b, most = 40) {
-  const { cols, rows, scale, sum, weight } = strip, W = Math.round(scale * 0.25), L = Math.round(scale * 0.6), v = (r, c) => { const i = r * cols + c; return r >= 0 && r < rows && weight[i] > 1e-6 ? sum[i * 3 + 1] / weight[i] : -1; };
-  let best = Infinity, here = Infinity, dy = 0; for (let d = -most; d <= most; d++) { let s = 0, n = 0; for (let c = Math.max(a + 2, join - W); c < Math.min(b - full - 2, join + W); c += 2) for (let r = Math.round(rows * 0.1); r < rows * 0.9; r += 2) { const p = v(r, c), q = v(r + d, c + full); if (p >= 0 && q >= 0) { s += Math.abs(p - q); n++; } } const e = n > 400 ? s / n : Infinity; if (d === 0) here = e; if (e < best) { best = e; dy = d; } }
-  if (!dy || Math.abs(dy) === most || !(best < here * 0.8)) return strip;
+  const { cols, rows, scale, sum, weight } = strip, W = Math.round(scale * 0.25), L = Math.round(scale * 0.6), side = Math.round(scale * 0.12), v = (r, c) => { const i = r * cols + c; return r >= 0 && r < rows && c >= 0 && c < cols && weight[i] > 1e-6 ? sum[i * 3 + 1] / weight[i] : -1; };
+  // How alike the print is on both laps when the later one is taken dx further on and dy lower. Light may differ, print may not.
+  const like = (dx, dy, step) => { let n = 0, sp = 0, sq = 0, pp = 0, qq = 0, pq = 0; for (let c = Math.max(a + 2, join - W); c < Math.min(b - full - 2 - Math.max(0, dx), join + W); c += step) for (let r = Math.round(rows * 0.08); r < rows * 0.92; r += step) { const p = v(r, c), q = v(r + dy, c + full + dx); if (p < 0 || q < 0) continue; n++; sp += p; sq += q; pp += p * p; qq += q * q; pq += p * q; } const x = pp - (sp * sp) / n, y = qq - (sq * sq) / n; return n > 200 && x > n * 9 && y > n * 9 ? (pq - (sp * sq) / n) / Math.sqrt(x * y) : -1; };
+  const here = like(0, 0, 2); let best = here, dx = 0, dy = 0; const look = (x0, x1, y0, y1, by, step) => { for (let x = x0; x <= x1; x += by) for (let y = y0; y <= y1; y += by) { const s = like(x, y, step); if (s > best) { best = s; dx = x; dy = y; } } };
+  look(-side, side, -most, most, 3, 4); best = like(dx, dy, 2); look(dx - 3, dx + 3, dy - 3, dy + 3, 1, 2);
+  if (!(best > here + 0.02) || Math.abs(dx) >= side || Math.abs(dy) >= most) dx = dy = 0;
+  const out = { strip, full: full + dx, join: Math.max(here, dx || dy ? best : -1) }; if (!dy) return out; full += dx;
   const to = { ...strip, sum: sum.slice(), weight: weight.slice() }, move = (c, k) => { if (c < 0 || c >= cols || !k) return; const lo = Math.floor(k), t = k - lo; for (let r = 0; r < rows; r++) { const i = r * cols + c, p = (r + lo) * cols + c, q = p + cols; if (r + lo < 0 || r + lo + 1 >= rows) continue; const e = 1 - t; to.weight[i] = weight[p] * e + weight[q] * t; for (let h = 0; h < 3; h++) to.sum[i * 3 + h] = sum[p * 3 + h] * e + sum[q * 3 + h] * t; } };
   for (let k = 0; k < L; k++) { const part = (dy / 2) * (1 - (k + 0.5) / L); move(join + full - 1 - k, part); move(join + k, -part); }
-  return to;
+  return { ...out, strip: to };
 }
 /**
  * A pill bottle: the paper label stops short of a full circle and amber plastic shows in between. Then nothing has to be

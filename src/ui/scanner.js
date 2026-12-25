@@ -1,18 +1,18 @@
-import { readLabel, wake } from "./reader.js"; import { groups } from "../core/read.js"; import { spoken as asSaid, turns } from "../core/spoken.js"; import { canSpeak, hush, onVoice, speak, voiceState, wakeVoice } from "./voice.js"; import { FLAT, GOT, SEEK, TROUBLE, WORDS } from "./phrases.js";
+import { readLabel, wake } from "./reader.js"; import { groups } from "../core/read.js"; import { turns } from "../core/spoken.js"; import { canSpeak, hush, onVoice, speak, voiceState, wakeVoice } from "./voice.js"; import { FLAT, GOT, NO, NOTURN, PART, SEEK, TORN, TROUBLE, UNSURE, WORDS, YES } from "./phrases.js";
 const $ = (id) => document.getElementById(id), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), small = () => matchMedia("(pointer: coarse)").matches || (navigator.deviceMemory ?? 8) < 4;
 
 /** The scanner: camera, a video file or the sample bottle in; a flat label, large words and a voice out. */
 export function scanner() {
-  const video = $("view"), stage = $("stage"), strip = $("strip"), say = $("say"), degrees = $("degrees"), out = $("result"), problem = $("problem"); let run = 0, stream = null, worker = null, spoken = "", spokenAt = 0, found = null, size = 1;
+  const video = $("view"), stage = $("stage"), strip = $("strip"), say = $("say"), degrees = $("degrees"), out = $("result"), problem = $("problem"); let run = 0, stream = null, worker = null, spoken = "", spokenAt = 0, since = 0, found = null, whole = null, size = 1;
   const voice = (t, now) => { if (!$("guide").checked) return; if (!now && t === spoken && performance.now() - spokenAt < 6000) return; spoken = t; spokenAt = performance.now(); hush(); speak(t); };
   const tell = (t, aloud = true) => { if (say.textContent !== t) say.textContent = t; if (aloud) voice(t); };
-  const show = (name) => { stage.dataset.now = name; for (const b of document.querySelectorAll("[data-start]")) b.disabled = name === "filming" || name === "flattening"; $("stop").hidden = name !== "filming"; };
+  const show = (name) => { stage.dataset.now = name; for (const b of document.querySelectorAll("[data-start]")) b.disabled = name === "filming" || name === "flattening"; $("stop").hidden = name !== "filming"; if (name === "filming") $("stop").focus({ preventScroll: true }); };
   const quiet = () => { hush(); heard(); $("aloud").textContent = "Read it aloud"; $("aloud").dataset.on = ""; mark(null); };
   const close = () => { stream?.getTracks().forEach((t) => t.stop()); stream = null; video.pause(); if (video.srcObject) video.srcObject = null; worker?.terminate(); worker = null; };
-  const fail = (kind) => { const [title, text] = TROUBLE[kind]; run++; close(); show("idle"); say.textContent = ""; problem.hidden = false; problem.innerHTML = ""; const h = document.createElement("h3"), p = document.createElement("p"); h.textContent = title; p.textContent = text; problem.append(h, p); if ($("guide").checked) { hush(); speak(title); speak(text); } };
+  const fail = (kind) => { const [title, text] = TROUBLE[kind]; run++; close(); show("idle"); say.textContent = ""; problem.hidden = false; problem.innerHTML = ""; const h = document.createElement("h3"), p = document.createElement("p"); h.textContent = title; h.tabIndex = -1; p.textContent = text; problem.append(h, p); h.focus({ preventScroll: true }); if ($("guide").checked) { hush(); speak(title); speak(text); } };
 
   async function start(kind, file) {
-    const me = ++run; close(); quiet(); problem.hidden = true; out.hidden = true; found = null; strip.width = strip.width; stage.style.setProperty("--p", 0); degrees.textContent = "0"; show("filming"); stage.dataset.kind = kind; stage.dataset.phase = "look"; if ($("guide").checked) wakeVoice(kind !== "sample"); { const b = stage.getBoundingClientRect(); if (b.top < 0 || b.top > innerHeight * 0.35) stage.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); } wake().catch(() => {});
+    const me = ++run; close(); quiet(); problem.hidden = true; out.hidden = true; found = null; since = 0; strip.width = strip.width; stage.style.setProperty("--p", 0); degrees.textContent = "0"; show("filming"); stage.dataset.kind = kind; stage.dataset.phase = "look"; if ($("guide").checked) wakeVoice(kind !== "sample"); { const b = stage.getBoundingClientRect(); if (b.top < 0 || b.top > innerHeight * 0.35) stage.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); } wake().catch(() => {});
     try {
       if (kind === "camera") {
         if (!navigator.mediaDevices?.getUserMedia) return fail("none");
@@ -32,26 +32,29 @@ export function scanner() {
       while (!over && me === run) { const t = await next(); if (t != null && !over && me === run && t - last >= 0.062 && waiting < 30) { last = t; send(t); } }
     }
     else { // a film is taken picture by picture, so nothing is skipped however slow the device is
-      video.pause(); const step = Math.min(0.15, Math.max(1 / 15, video.duration / 240)); for (let t = 0.001; t < video.duration && !over && me === run; t += step) { const at = await shown(t); if (me !== run) return; if (at > last) { last = at; send(at); } while (waiting > 2 && me === run) await sleep(4); }
+      video.pause(); const step = Math.min(0.15, Math.max(kind === "sample" ? 1 / 15 : 1 / 30, video.duration / 240)); // a quick turn needs more pictures
+      for (let t = 0.001; t < video.duration && !over && me === run; t += step) { const at = await shown(t); if (me !== run) return; if (at > last) { last = at; send(at); } while (waiting > 2 && me === run) await sleep(4); }
     }
     if (me !== run) return; show("flattening"); video.pause(); stream?.getTracks().forEach((t) => t.stop()); stream = null; tell(sent > 40 ? GOT : FLAT); worker.postMessage({ type: "finish" }); const r = await answers; if (me !== run) return; close();
     if (r.problem === "short") return fail("short");
     if (r.problem) return fail("nothing");
-    const label = { data: new Uint8ClampedArray(r.label.data), width: r.label.width, height: r.label.height, paper: r.label.paper }; strip.width = label.width; strip.height = label.height; strip.getContext("2d").putImageData(new ImageData(label.data, label.width, label.height), 0, 0); degrees.textContent = r.closed ? "360" : String(r.degrees); stage.style.setProperty("--p", r.closed ? 1 : r.degrees / 360);
+    const label = { ...r.label, data: new Uint8ClampedArray(r.label.data) }; strip.width = label.width; strip.height = label.height; strip.getContext("2d").putImageData(new ImageData(label.data, label.width, label.height), 0, 0); degrees.textContent = r.closed ? "360" : String(r.degrees); stage.style.setProperty("--p", r.closed ? 1 : r.degrees / 360);
     tell("Reading the words.", false); let text; try { text = await readLabel(label); } catch { text = null; } if (me !== run) return; show("done"); result(label, text, r);
   }
   function status(s) {
+    if (s.phase === "look" && !s.say && stage.dataset.kind === "camera") { // nobody can be asked to turn the bottle for ever
+      const now = performance.now(); since ||= now; if (now - since > 45000) return fail("nothing"); if (now - since > 12000) s.say = "noturn"; }
     stage.dataset.phase = s.phase;
-    degrees.textContent = String(Math.round(s.turned)); stage.style.setProperty("--p", Math.min(1, s.turned / 360)); tell(WORDS[s.say] ?? (s.phase === "look" && stage.dataset.kind !== "camera" ? SEEK : WORDS[s.phase]), s.say !== "still");
+    degrees.textContent = String(Math.round(s.turned)); stage.style.setProperty("--p", Math.min(1, s.turned / 360)); tell(s.say === "noturn" ? NOTURN : WORDS[s.say] ?? (s.phase === "look" && stage.dataset.kind !== "camera" ? SEEK : WORDS[s.phase]), s.say !== "still");
     if (s.strip) { const { data, width, height } = s.strip; strip.width = width; strip.height = height; strip.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(data), width, height), 0, 0); strip.parentElement.dataset.way = s.way < 0 ? "left" : "right"; if (s.turned > 40) stage.style.setProperty("--long", Math.max(1.5, Math.min(5, (width * 360) / s.turned / height)).toFixed(3)); }
   }
 
   // The result: the picture of the label stays beside the words, so a person can check one against the other.
   function result(label, text, r) {
     out.hidden = false; const flat = $("flat"); flat.width = label.width; flat.height = label.height; flat.getContext("2d").putImageData(new ImageData(label.data, label.width, label.height), 0, 0); $("sheet").style.setProperty("--ratio", label.width / label.height); $("sheet").scrollLeft = 0;
-    const box = $("words"); box.innerHTML = ""; found = []; const doubt = text ? text.doubted : 0;
-    $("summary").textContent = !text || !text.words ? "The label is flat, but I found no words on it that I can read." : `${r.closed ? `Ferris saw the whole label and read ${text.words} words.` : `You turned ${r.degrees} degrees, so part of the label is missing. Ferris read ${text.words} words.`}${doubt ? ` It is not sure about ${doubt} of them.` : ""}`; say.textContent = "";
-    for (const p of text?.panels ?? []) { const block = document.createElement("div"); block.className = "panel"; const wide = groups(p); for (const group of groups(p, 0.8)) for (const l of group) { const line = document.createElement("p"); for (const w of l.words) { const s = document.createElement("span"); s.textContent = w.text; if (!w.sure) { s.className = "unsure"; const n = document.createElement("span"); n.className = "hear"; n.textContent = " (not sure)"; s.append(n); } line.append(s, " "); found.push({ ...w, el: s, group, around: wide.find((q) => q.includes(l)), far: p.x1, row: line }); } block.append(line); if (l.words.some((w) => !w.sure)) block.append(closeup(flat, l.words)); } box.append(block); }
+    const box = $("words"); box.innerHTML = ""; found = []; whole = r.closed ? null : r.torn ? TORN : PART; const doubt = text ? text.doubted : 0; $("title").textContent = r.closed ? "Here is the whole label" : r.torn ? "This may not be the whole label" : "Here is part of the label";
+    $("summary").textContent = !text || !text.words ? "The label is flat, but I found no words on it that I can read." : `${r.closed ? `Ferris saw the whole label and read ${text.words} words.` : `${r.torn ? "Ferris could not find where the label starts again, so a part may be missing or shown twice. Scan it once more, a little slower." : `Ferris saw ${r.degrees} of 360 degrees, so part of the label is missing. Scan again and turn the bottle all the way round.`} It read ${text.words} words.`}${doubt ? ` It is not sure about ${doubt === 1 ? "one" : doubt} of them.` : ""}`; say.textContent = "";
+    for (const p of text?.panels ?? []) { const block = document.createElement("div"); block.className = "panel"; for (const group of groups(p, 0.8)) for (const l of group) { const line = document.createElement("p"); for (const w of l.words) { const s = document.createElement("span"); s.textContent = w.text; if (!w.sure) { s.className = "unsure"; const n = document.createElement("span"); n.className = "hear"; n.textContent = " (not sure)"; s.append(n); } line.append(s, " "); found.push({ ...w, el: s, group, far: p.x1, row: line }); } block.append(line); if (l.words.some((w) => !w.sure)) block.append(closeup(flat, l.words)); } box.append(block); }
     $("aloud").disabled = !found.length; $("find").value = ""; $("answer").textContent = ""; out.querySelector("h3").focus({ preventScroll: true }); out.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); if ($("guide").checked && found.length) aloud();
   }
   // Under a line with a doubtful word comes the same line cut out of the label, so the reader can decide.
@@ -62,7 +65,9 @@ export function scanner() {
   function mark(list) {
     for (const m of document.querySelectorAll(".mark")) m.remove(); for (const w of found ?? []) w.el.classList.toggle("now", !!list?.includes(w)); if (!list?.length) return; const flat = $("flat"), sheet = $("sheet"), k = flat.clientWidth / flat.width;
     const runs = []; for (const w of [...list].sort((a, b) => found.indexOf(a) - found.indexOf(b))) { const r = runs.at(-1); if (r && r.row === w.row && found.indexOf(w) === r.last + 1) Object.assign(r, { x1: Math.max(r.x1, w.x1), y0: Math.min(r.y0, w.y0), y1: Math.max(r.y1, w.y1), last: r.last + 1 }); else runs.push({ row: w.row, x0: w.x0, x1: w.x1, y0: w.y0, y1: w.y1, last: found.indexOf(w) }); }
-    for (const w of runs) { const m = document.createElement("i"); m.className = "mark"; m.style.cssText = `left:${(w.x0 - 6) * k}px;top:${(w.y0 - 2) * k}px;width:${(w.x1 - w.x0 + 12) * k}px;height:${(w.y1 - w.y0 + 4) * k}px`; $("paper").append(m); }
+    // lines of one phrase that stand under each other share a frame
+    const boxes = []; for (const r of runs) { const b = boxes.at(-1), tall = r.y1 - r.y0; if (b && r.y0 > b.y0 && r.y0 - b.y1 < tall * 0.9 && Math.min(b.x1, r.x1) - Math.max(b.x0, r.x0) > 0.5 * Math.min(b.x1 - b.x0, r.x1 - r.x0)) { b.x0 = Math.min(b.x0, r.x0); b.x1 = Math.max(b.x1, r.x1); b.y1 = Math.max(b.y1, r.y1); } else boxes.push({ ...r }); }
+    for (const w of boxes) { const m = document.createElement("i"); m.className = "mark"; m.style.cssText = `left:${(w.x0 - 6) * k}px;top:${(w.y0 - 2) * k}px;width:${(w.x1 - w.x0 + 12) * k}px;height:${(w.y1 - w.y0 + 4) * k}px`; $("paper").append(m); }
     const x = list[0].x0 * k; if (x < sheet.scrollLeft + 20 || list[0].x1 * k > sheet.scrollLeft + sheet.clientWidth - 20) sheet.scrollTo({ left: Math.max(0, x - sheet.clientWidth * 0.3), behavior: "smooth" });
   }
   // Lines that belong together are said in one breath, and its words light up on the label while they are said.
@@ -70,19 +75,22 @@ export function scanner() {
     if ($("aloud").dataset.on) return quiet(); if (!found?.length) return; const rows = turns(found);
     if (!rows.every((r) => canSpeak(r.text))) { $("answer").textContent = NOVOICE; return; }
     wakeVoice(); hush(); $("aloud").dataset.on = "1"; $("aloud").textContent = "Stop reading";
-    rows.forEach(({ list, text }, i) => { speak(text, { onfail: () => { quiet(); $("answer").textContent = "The voice did not load. The words are below in large print."; }, onstart: () => { heard(); mark(list); }, onend: i === rows.length - 1 ? () => $("aloud").dataset.on && quiet() : null }); });
+    if (whole) speak(whole, { onstart: heard }); rows.forEach(({ list, text }, i) => { speak(text, { onfail: () => { quiet(); $("answer").textContent = "The voice did not load. You can still read the words in large print."; }, onstart: () => { heard(); mark(list); }, onend: i === rows.length - 1 ? () => $("aloud").dataset.on && quiet() : null }); });
     clearTimeout(slow); slow = setTimeout(wait, 700);
   }
-  const NOVOICE = "This device has no English voice. The words are below in large print.";
+  const NOVOICE = "This device has no English voice. You can still read the words in large print.";
   // Silence is explained: until the first word is heard the page says what it is waiting for.
   let slow = 0; const heard = () => { clearTimeout(slow); if ($("answer").dataset.wait) { $("answer").textContent = ""; $("answer").dataset.wait = ""; } };
   const wait = () => { if (!$("aloud").dataset.on || document.querySelector(".words .now")) return; const v = voiceState(), t = v.loading && v.part < 1 ? `Downloading the voice, ${Math.floor(v.part * 10) * 10}%. You can read the words below.` : "Getting the voice ready. You can read the words below."; $("answer").dataset.wait = "1"; if ($("answer").textContent !== t) $("answer").textContent = t; }; onVoice(wait);
   const bare = (t) => t.toLowerCase().replace(/[^a-z0-9.]+/g, "").replace(/\.$/, "");
+  // The answer is the whole warning, in the order it would be read: how to take the medicine first, the address last.
   function find(e) {
-    e.preventDefault(); const q = $("find").value.trim(), want = q.split(/\s+/).map(bare).filter(Boolean); if (!want.length || !found) return; quiet(); const hits = []; for (let i = 0; i <= found.length - want.length; i++) if (want.every((t, j) => bare(found[i + j].text).startsWith(t))) hits.push(found.slice(i, i + want.length)); const doubt = found.filter((w) => !w.sure).length;
-    const t = hits.length ? `“${q}” is on this label${hits.length > 1 ? `, ${hits.length} times` : ""}. It says: ${[...new Set(hits.map((h) => whole(h[0])))].join(" It also says: ")}` : `I did not find “${q}”.${doubt ? ` But ${doubt} ${doubt === 1 ? "word is" : "words are"} marked as unsure, so look at the label too.` : " Look at the label too, because I can misread."}`; $("answer").textContent = t; mark(hits.flat()); wakeVoice(); voice(asSaid(t), true);
+    e.preventDefault(); if (!found) return; quiet(); const q = $("find").value.trim(), want = q.split(/\s+/).map(bare).filter(Boolean), answer = $("answer"); if (!want.length) { answer.textContent = "Type a word first, for example aspirin."; $("find").focus(); return; }
+    const hits = new Set(); for (let i = 0; i <= found.length - want.length; i++) if (want.every((t, j) => bare(found[i + j].text).startsWith(t))) for (let j = 0; j < want.length; j++) hits.add(found[i + j]);
+    const rows = turns(found).filter((r) => r.list.some((w) => hits.has(w))), printed = (r) => r.list.map((w) => (w.sure ? w.text : `${w.text} (not sure)`)).join(" "), miss = found.some((w) => !w.sure) ? UNSURE : NO;
+    answer.replaceChildren(); const line = (t) => { const p = document.createElement("p"); p.textContent = t; answer.append(p); }; if (rows.length) { line(`Yes, “${q}” is on this label.`); rows.forEach((r) => line(printed(r))); } else line(miss.replace("it", `“${q}”`));
+    mark([...hits]); if (!$("guide").checked) return; wakeVoice(); hush(); speak(rows.length ? YES : miss); rows.slice(0, 5).forEach((r) => speak(r.text));
   }
-  const whole = (w) => found.filter((o) => o.around === w.around).map((o) => (o.sure ? o.text : `${o.text} (not sure)`)).join(" ");
 
   for (const b of document.querySelectorAll("[data-start]")) b.addEventListener("click", () => (b.dataset.start === "file" ? $("file").click() : start(b.dataset.start)));
   $("file").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) start("file", f); }); $("aloud").addEventListener("click", aloud); $("finder").addEventListener("submit", find); $("guide").addEventListener("change", (e) => { e.target.dataset.touched = "1"; if (!e.target.checked) hush(); });

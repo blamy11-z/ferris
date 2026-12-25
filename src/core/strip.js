@@ -9,8 +9,8 @@ export class Strip {
     this.rows = Math.round((this.h1 - this.h0) * scale); this.cols = Math.round(turns * 2 * Math.PI * scale); this.zero = this.cols >> 1;
     this.sum = new Float32Array(this.cols * this.rows * 3); this.weight = new Float32Array(this.cols * this.rows); this.seen = new Float32Array(this.cols);
   }
-  /** rgba: Uint8 picture, or a piece of it as { data, x, y, w, h }. angle and lift come from the tracker. */
-  paint(from0, angle, lift = 0, roll = 0) {
+  /** `strength`: how much this picture counts. rgba: Uint8 picture, or a piece of it as { data, x, y, w, h }. angle and lift come from the tracker. */
+  paint(from0, angle, lift = 0, roll = 0, strength = 1) {
     const piece = from0.data ? from0 : { data: from0, x: 0, y: 0, w: this.W, h: this.H }, rgba = piece.data, W = piece.w, H = piece.h, g = { ...this.g, cx: this.g.cx - piece.x, y0: this.g.y0 - piece.y };
     const { scale, rows, cols, sum, weight, focus } = this, F = g.R * Math.sqrt(g.d * g.d - 1), view = focus * 2.6, sin = Math.sin(roll), cos = Math.cos(roll);
     const from = Math.max(0, Math.ceil(this.zero + (angle - view) * scale)), to = Math.min(cols - 1, Math.floor(this.zero + (angle + view) * scale));
@@ -25,7 +25,7 @@ export class Strip {
         const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
         const R = rgba[i] * w00 + rgba[i + 4] * w10 + rgba[j] * w01 + rgba[j + 4] * w11, G = rgba[i + 1] * w00 + rgba[i + 5] * w10 + rgba[j + 1] * w01 + rgba[j + 5] * w11, B = rgba[i + 2] * w00 + rgba[i + 6] * w10 + rgba[j + 2] * w01 + rgba[j + 6] * w11;
         const low = Math.min(R, G, B); // a glare stays in place while the label moves, so another frame saw this spot without it
-        const w = near * (low > 244 ? 0.02 : low > 225 ? 0.25 : 1);
+        const w = near * strength * (low > 244 ? 0.02 : low > 225 ? 0.25 : 1);
         sum[o * 3] += R * w; sum[o * 3 + 1] += G * w; sum[o * 3 + 2] += B * w; weight[o] += w;
       }
     }

@@ -1,6 +1,8 @@
 import { density, fixedPart, flattenLight, likeness, peak, without } from "./unroll.js";
 
 const VIEW = 0.55, FOCUS = 0.2, BANDS = 4;
+/** How much a picture counts whose place is only assumed. It fills what no other picture shows, and gives way to every one that does. */
+export const FAINT = 0.02;
 
 /**
  * Follows the turning can and grows a grey strip as it goes. Each new frame is laid on the part of the strip
@@ -37,9 +39,23 @@ export class Follower {
 
   /** `gap`: time since the picture before, in usual steps. A camera that skipped some pictures has turned further than one step. */
   add(img, gap = 1) {
-    const { cols, rows, tall, scale, sum, weight, wide } = this, first = this.count === 0;
-    let at = { angle: this.at.angle + this.speed * gap, lift: this.at.lift * 0.99, roll: this.at.roll * 0.85 }, fit = first ? 1 : 0, sureOf = 0;
-    for (let turn = 0; turn < 2 && !first; turn++) {
+    const { scale } = this, first = this.count === 0;
+    const from = { angle: this.at.angle + this.speed * gap, lift: this.at.lift * 0.99, roll: this.at.roll * 0.85 };
+    let { at, fit, sureOf } = first ? { at: from, fit: 1, sureOf: 0 } : this.match(img, from, gap); this.missed = first || sureOf > 0 ? 0 : (this.missed ?? 0) + 1;
+    // The bottle is not where its speed should have brought it: a camera hands over pictures late, a hand stops. Look around once, and believe only a match that leaves no doubt.
+    let jumped = false; if (this.missed && (this.missed < 4 || this.missed % 4 === 0) && this.count > 5) {
+      let best = null; for (const angle of [this.at.angle + this.speed * Math.min(1, gap), ...[-8, 8, -18, 18, -28, 28].map((px) => from.angle + px / scale)]) { const m = this.match(img, { ...from, angle }, 0); if (m.fit > 0.85 && m.sureOf > 0.2 && !(best?.fit >= m.fit)) best = m; }
+      if (best) { ({ at, fit, sureOf } = best); this.missed = 0; jumped = true; }
+    }
+    const held = first || sureOf > 0; // false over a blank stretch: the can is assumed to keep its speed
+    if (held && !first && !jumped) this.speed = 0.5 * this.speed + (0.5 * (at.angle - this.at.angle)) / gap;
+    this.at = at; this.count++; this.paint(this.print(img, at), at, held ? 1 : FAINT);
+    return { ...at, fit, held };
+  }
+  /** Lays a picture on the strip near `at`. `gap` 0: it may lie anywhere near, without it a jump away from the expected place is refused. */
+  match(img, at, gap) {
+    const { cols, rows, tall, scale, sum, weight, wide } = this, from = at.angle; let fit = 0, sureOf = 0;
+    for (let turn = 0; turn < 2; turn++) {
       const f = this.print(img, at), begin = this.start(at.angle), c0 = Math.round(begin), off = begin - c0, m = new Float32Array(cols * rows), slip = c0 - this.before.start;
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
         const x = c0 + c, o = r * wide + x, k = r * cols + c, q = c + slip;
@@ -61,29 +77,28 @@ export class Follower {
       if (!good) break;
       // Tilt is held close to zero (a ridge of 0.15) so that two bands that disagree cannot swing the label round.
       const cx = sx / sw, cr = sr / sw, tilt = good > 1 ? (sxr / sw - cx * cr) / (srr / sw - cr * cr + 0.15) : 0;
-      const next = at.angle + (cx - tilt * cr) / scale, change = Math.abs(next - this.at.angle - this.speed * gap);
-      if (this.count > 5 && change > (0.014 + 0.4 * Math.abs(this.speed)) * Math.max(1, gap)) { sureOf = 0; break; } // a hand does not stop dead between two frames
+      const next = at.angle + (cx - tilt * cr) / scale, change = Math.abs(next - from);
+      if (gap && this.count > 5 && change > (0.014 + 0.4 * Math.abs(this.speed)) * Math.max(1, gap)) { sureOf = 0; break; } // a hand does not stop dead between two frames
       at = { angle: next, lift: at.lift + sy / sw / scale, roll: Math.max(-0.045, Math.min(0.045, at.roll + tilt / scale)) };
     }
-    const held = first || sureOf > 0; // false over a blank stretch: the can is assumed to keep its speed
-    if (held && !first) this.speed = 0.5 * this.speed + (0.5 * (at.angle - this.at.angle)) / gap;
-    this.at = at; this.count++; this.paint(this.print(img, at), at);
-    return { ...at, fit, held };
+    return { at, fit, sureOf };
   }
   /** Goes back to an earlier frame, to follow the turn the other way from there. */
   rewind(img, pose, speed) { this.at = { angle: pose.angle, lift: pose.lift, roll: pose.roll }; this.speed = speed; this.before = { f: this.print(img, this.at), start: Math.round(this.start(pose.angle)) }; }
   /** How much print this frame shows. */
   richness(img) { const f = this.print(img, { lift: 0, roll: 0 }); let s = 0; for (let i = 0; i < f.length; i += 3) s += Math.min(60, Math.abs(f[i])); return s; }
-  paint(f, at) {
+  paint(f, at, strength = 1) {
     const { cols, rows, scale, sum, weight, wide } = this, begin = this.start(at.angle); this.before = { f, start: Math.round(begin) };
     for (let c = 1; c < cols - 1; c++) {
       const x = Math.ceil(begin) + c, from = x - begin, k = from | 0, a = from - k; if (x < 0 || x >= wide || k + 1 >= cols) continue;
-      const n = Math.exp(-(((-VIEW + (from + 0.5) / scale) / FOCUS) ** 2));
+      const n = Math.exp(-(((-VIEW + (from + 0.5) / scale) / FOCUS) ** 2)) * strength;
       for (let r = 0; r < rows; r++) { const o = r * wide + x; sum[o] += (f[r * cols + k] * (1 - a) + f[r * cols + k + 1] * a) * n; weight[o] += n; }
     }
   }
   /** Compares the start of the strip with its end: after a full turn the same print comes round again. */
-  loop() {
+  loop() { const near = this.meets(12); if (near.score > 0.5) return near; const far = this.meets(12, 40); return far.score > 0.5 ? far : near; } // a hand that sinks or a bottle that leans: the same print can stand much higher or lower
+  /** `least` to `most`: how far up or down the print may have moved in the meantime. */
+  meets(least, most = least) {
     const { rows, scale, sum, weight, wide } = this, seen = (x) => weight[(rows >> 1) * wide + x] > 0.4; let a = 0, b = wide - 1; while (a < b && !seen(a)) a++; while (b > a && !seen(b)) b--;
     const full = 2 * Math.PI * scale; let best = { score: -1, turn: 0 }; if (b - a < full * 0.8) return { ...best, from: a, to: b };
     const long = b - a, base = new Float32Array(long * rows); for (let r = 0; r < rows; r++) for (let c = 0; c < long; c++) { const i = r * wide + a + c; base[r * long + c] = weight[i] > 1e-3 ? sum[i] / weight[i] : 0; }
@@ -93,15 +108,15 @@ export class Follower {
       for (let r = Math.max(0, -dy), end = Math.min(rows, rows - dy); r < end; r += step) { let i = (r + dy) * long, j = r * long + gap; for (const stop = i + n; i < stop; i++, j++) { const x = base[i], y = base[j]; sa += x; sb += y; sab += x * y; saa += x * x; sbb += y * y; } m += n; }
       const va = saa - (sa * sa) / m, vb = sbb - (sb * sb) / m; return va > 1e-3 && vb > 1e-3 ? (sab - (sa * sb) / m) / Math.sqrt(va * vb) : -1;
     };
-    const first = Math.round(full * 0.76), last = Math.min(Math.round(full * 1.3), Math.floor(long - 0.2 * scale)), found = [], most = Math.round(1.1 * scale);
+    const first = Math.round(full * 0.76), last = Math.min(Math.round(full * 1.3), Math.floor(long - 0.2 * scale)), found = [], lap = Math.round(1.1 * scale), slides = []; for (let dy = -most; dy <= most; dy += 2) if (most === least || Math.abs(dy) > least) slides.push(dy);
     for (let gap = first; gap <= last; gap++) {
-      const n = Math.min(long - gap, most); let s = -1; for (let dy = -12; dy <= 12; dy += 2) s = Math.max(s, like(gap, n, dy, 3));
+      const n = Math.min(long - gap, lap); let s = -1; for (const dy of slides) s = Math.max(s, like(gap, n, dy, 3));
       found.push(s * Math.min(1, 0.45 + (0.55 * n) / (0.6 * scale))); // a longer overlap is better proof
     }
     // Only a true peak counts: a best value at the very edge of the search is a coincidence, not a full turn.
     for (let i = 2; i < found.length - 2; i++) if (found[i] > best.score && found[i] >= found[i - 1] && found[i] >= found[i + 1] && found[i] - Math.min(...found.slice(Math.max(0, i - 8), i + 9)) > 0.15) best = { score: found[i], turn: (first + i) / scale };
     if (best.score > 0) { // how much higher or lower the print sits one turn later
-      const gap = Math.round(best.turn * scale), n = Math.min(long - gap, most); let top = -2, at = 0; for (let dy = -14; dy <= 14; dy++) { const s = like(gap, n, dy, 2); if (s > top) { top = s; at = dy; } }
+      const gap = Math.round(best.turn * scale), n = Math.min(long - gap, lap); let top = -2, at = 0; for (let dy = -most - 2; dy <= most + 2; dy++) { const s = like(gap, n, dy, 2); if (s > top) { top = s; at = dy; } }
       best.lift = (at + peak(like(gap, n, at - 1, 2), top, like(gap, n, at + 1, 2))) / scale;
     }
     return { ...best, from: a, to: b };
