@@ -186,7 +186,7 @@ export const cuts = ({ width, whole = true, join }) => (w) => { const room = (w.
 export function frayed({ g, W, H }, w, all) {
   const h = w.y1 - w.y0, y0 = Math.max(0, Math.round(w.y0)), y1 = Math.min(H, Math.round(w.y1)), high = (x) => { let lo = 255, hi = 0; for (let y = y0; y < y1; y++) { const v = g[y * W + x]; if (v < lo) lo = v; if (v > hi) hi = v; } return hi - lo; }, cols = (a, b) => { const o = []; for (let x = Math.max(0, Math.round(a)); x <= Math.min(W - 1, Math.round(b)); x++) o.push(x); return o; };
   const inside = cols(w.x0, w.x1), most = inside.map(high).sort((a, b) => a - b)[Math.floor(inside.length * 0.7)] ?? 0, free = (x) => !all.some((o) => o !== w && x > o.x0 - h * 0.1 && x < o.x1 + h * 0.1 && Math.min(o.y1, w.y1) - Math.max(o.y0, w.y0) > h * 0.3);
-  return [cols(w.x0 - h * 0.5, w.x0 - h * 0.1), cols(w.x1 + h * 0.1, w.x1 + h * 0.5)].some((side) => side.filter((x) => free(x) && high(x) > most * 0.5).length >= Math.max(2, h * 0.08));
+  return [cols(w.x0 - h * 0.5, w.x0 - h * 0.1), cols(w.x1 + h * 0.1, w.x1 + h * 0.5)].some((side) => side.filter((x) => free(x) && high(x) > most * 0.5).length >= Math.max(3, h * 0.12)); // the slanting edge of a sticker is one or two points wide, a stroke is wider
 }
 /** `see(picture, one)` hands a picture to the reader; `one` says it holds a single block of print. */
 export async function read(label, see) {
