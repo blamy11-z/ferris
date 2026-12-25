@@ -80,7 +80,8 @@ The older sets are counted again that way here. Before, the third, fourth and fi
 set on the page kept no text, so its 1,379 is still the older count.
 
 I changed one thing on the page after the sixth set. When the browser is late with a picture of the film, the page now waits for the new one and no longer
-takes the last one twice. The numbers above are from before that change.
+takes the last one twice. The numbers above are from before that change. I then gave the same 24 films to
+the changed page as a check, and every count came out the same.
 
 Some films were not mine. I tried 11 from YouTube, ten of drink cans and an animated one of a jar of capsules. 10 labels came out whole. On
 one can Ferris said that part of the label was missing (`results/youtube.json` has the video ids). These films also showed me several faults, which I fixed,
