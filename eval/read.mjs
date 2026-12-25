@@ -10,7 +10,7 @@ const sure = (d) => d.blocks.flatMap((b) => b.paragraphs.flatMap((p) => p.lines.
 const png = (args) => spawnSync("ffmpeg", ["-v", "error", ...args, "-f", "image2pipe", "-c:v", "png", "-"], { maxBuffer: 1e9 }).stdout;
 for (const id of ids) {
   const t = truth[id], flat = score(t.lines, await read(png(["-i", join(cans, id + "-flat.png"), "-vf", look]))), { data } = await w.recognize(png(["-i", join(out, id + ".png"), "-vf", look]), {}, { text: true, blocks: true }), ours = score(t.lines, data.text);
-  // The usual way gets every chance: 12 photos all the way round. `photo` is the single best one,
+  // The usual way gets every chance: 12 photos all the way around. `photo` is the single best one,
   // `album` takes every line from whichever of the 12 photos read it best.
   if (process.env.QUICK) { rows.push({ id, words: ours.all, unrolled: ours.hit, flat: flat.hit, lines: sure(data) }); continue; }
   const shots = []; for (let k = 0; k < 12; k++) shots.push(await read(png(["-ss", String(k * 0.9), "-i", join(cans, id + ".mp4"), "-frames:v", "1", "-vf", look])));

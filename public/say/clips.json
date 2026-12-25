@@ -20,11 +20,12 @@
  "Looking for the bottle.": "f4889bd38d.mp3",
  "Got it. Laying the label flat.": "a7d2b81b8d.mp3",
  "Laying the label flat.": "312d79a07b.mp3",
- "This is only part of the label. Turn the bottle all the way round to get the rest.": "9a5f4bb428.mp3",
+ "This is only part of the label. Turn the bottle all the way around to get the rest.": "b7f8367d99.mp3",
  "I could not find where the label starts again. A part may be missing or said twice.": "78313f41eb.mp3",
  "Yes, it is on this label.": "d7462da199.mp3",
  "I did not find it. Look at the label too, because I can misread.": "116d351d27.mp3",
  "I did not find it. Some words are marked as not sure, so look at the label too.": "b264337b8b.mp3",
+ "I did not find it, but part of the label may be missing. Turn the bottle all the way around and ask again.": "87c0986f69.mp3",
  "Not word for word. This is what the label says.": "d1cd903914.mp3",
  "I do not see a bottle turning yet. Hold it inside the frame and turn it slowly in one place.": "f2ef84524a.mp3",
  "This browser gives no camera.": "182a866024.mp3",
@@ -37,7 +38,7 @@
  "Ferris did not load completely.": "917a02302d.mp3",
  "Check your connection, reload the page and try again.": "764dfca345.mp3",
  "That was too short.": "26a0bf533a.mp3",
- "Turn the bottle all the way round, about ten seconds for one full turn.": "3ff7916df9.mp3",
+ "Turn the bottle all the way around, about ten seconds for one full turn.": "7454bcd279.mp3",
  "I could not follow the label.": "e4daeee704.mp3",
  "Hold the bottle upright, fill about half the picture with it, and turn it slowly in one place. Clear glass with print on the inside does not work yet.": "8bb8dec565.mp3"
 }

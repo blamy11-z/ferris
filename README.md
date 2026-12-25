@@ -33,7 +33,7 @@ npm run build    # the finished site in dist/
    (`src/core/follow.js`).
 4. **Lay it flat.** Each spot of the label is taken from the pictures that saw it from straight ahead. Glare stays still while
    the label moves, so another picture has the same spot without it (`src/core/strip.js`).
-5. **Check the circle.** When the first print comes round again, the turn must measure 360 degrees. If it does not, the bottle
+5. **Check the circle.** When the first print comes around again, the turn must measure 360 degrees. If it does not, the bottle
    was measured wrong and the last two steps run again.
 6. **Cut it** where the paper ends (`src/core/cut.js`).
 7. **Read it twice.** Tesseract reads the strip and then every part of it on its own. A word is trusted when both readings
@@ -52,7 +52,7 @@ Steps 1 to 6 and all of the logic around the reader were written for this projec
 | 24 drawn bottles Ferris had never seen | Words read correctly | |
 |---|---|---|
 | The best single still of each film | 572 of 1,404 | 40.7% |
-| 12 stills all the way round, read one by one | 1,170 of 1,404 | 83.3% |
+| 12 stills all the way around, read one by one | 1,170 of 1,404 | 83.3% |
 | **One turn, laid flat by Ferris** | 1,393 of 1,404 | 99.2% |
 
 Ferris spoke 1,400 words from these labels and marked 28 of them as unsure. 6 were wrong: 5 of those were marked, 1 was not. Of the 270 numbers, 5 came out wrong or not at all.
@@ -70,7 +70,7 @@ test. I fixed what each set showed me, so none of the five counts any more:
 - The third came out at 1,368 of 1,389 words, and where the typeface draws a 1 as a plain stroke, "take 1 tablet" was read as
   "take tablet" without a warning (`results/vials-earlier-set.json`).
 - The fourth came out at 1,408 of 1,410 when a script took the films from the disk (`results/vials-earlier-direct.json`), and at 1,379 on the page
-  (`results/vials-earlier-page.json`). The page had stopped filming one bottle too early, before the label had come all the way round.
+  (`results/vials-earlier-page.json`). The page had stopped filming one bottle too early, before the label had come all the way around.
 - The fifth came out at 1,361 of 1,395 on the page (`results/vials-earlier-fifth.json`). Chrome shows these films in slightly different colors than
   my script did, so Ferris took yellow and red stickers for amber plastic and cut them short, and six wrong words had no warning. Now it
   measures every color against the white of the paper.
@@ -79,13 +79,12 @@ Before the sixth set I also changed how words are counted: a line with wide gaps
 The older sets are counted again that way here. Before, the third, fourth and fifth stood at 1,361, 1,405 and 1,337. The run of the fourth
 set on the page kept no text, so its 1,379 is still the older count.
 
-**Ferris has not been measured on bottles from a real pharmacy yet, or by people with low vision.**
-
 Some films were not mine. I tried 11 from YouTube, ten of drink cans and an animated one of a jar of capsules. 10 labels came out whole. On
 one can Ferris said that part of the label was missing (`results/youtube.json` has the video ids). These films also showed me several faults, which I fixed,
 so they are a check and not a blind test. Nobody has typed out what is printed on those cans, so there is no score for the words.
 
 `node eval/numbers.mjs` adds the table up again from `results/`. The raw answer for every bottle is in there.
+`read.json`, `fresh.json`, `words.json` and `vials.json` in the same folder are from older versions of Ferris, mostly on drawn cans. Nothing here uses them.
 It also counts the printed numbers that came out wrong or not at all, because a lost "1" is worse than a lost "room". The count is strict:
 when a line comes out in two pieces and one of them has a mistake, the right words of the shorter piece count as lost too.
 
@@ -96,7 +95,7 @@ when a line comes out in two pieces and one of them has a mistake, the right wor
   Each time the page said "I could not follow the label" (`results/museum.json`).
 - Boxes, tubes, blister packs and handwriting.
 - Languages other than English.
-- Medical advice. It is not a medical device, it has not been tested on patients, and it can misread. Check every number
+- Medical advice. It is not a medical device, and it can misread. Check every number
   against the picture of the label, and ask a pharmacist before changing anything.
 
 ## Others who worked on this

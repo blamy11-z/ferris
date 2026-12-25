@@ -1,4 +1,4 @@
-// node eval/photos.mjs CANS RESULT id...   the same reader the page uses, on 12 ordinary photos taken all the way round, and on the flat original
+// node eval/photos.mjs CANS RESULT id...   the same reader the page uses, on 12 ordinary photos taken all the way around, and on the flat original
 import { readFileSync, writeFileSync } from "node:fs"; import { join } from "node:path"; import { spawnSync } from "node:child_process"; import { createWorker } from "tesseract.js"; import { mode, read, text } from "../src/core/read.js"; import { share } from "../src/core/share.js"; import { score } from "./score.mjs";
 const [cans, result, ...ids] = process.argv.slice(2), truth = Object.fromEntries(JSON.parse(readFileSync(join(cans, "truth.json"))).map((r) => [r.id, r]));
 const w = await createWorker("eng", 1, { langPath: "node_modules/@tesseract.js-data/eng/4.0.0_best_int", cacheMethod: "none", gzip: true }), rows = [];

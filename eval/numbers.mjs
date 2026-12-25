@@ -5,7 +5,7 @@ export function table() {
   return `| ${turn.length} drawn bottles Ferris had never seen | Words read correctly | |
 |---|---|---|
 ${row("The best single still of each film", sum(photo, "photo"))}
-${row("12 stills all the way round, read one by one", sum(photo, "album"))}
+${row("12 stills all the way around, read one by one", sum(photo, "album"))}
 ${row("**One turn, laid flat by Ferris**", sum(turn, "read"))}
 
 Ferris spoke ${n(sum(turn, "said"))} words from these labels and marked ${sum(turn, "doubted")} of them as unsure. ${wrong === 1 ? `One was wrong, and it was ${loose ? "not " : ""}marked.` : `${wrong} were wrong: ${wrong - loose} of those were marked, ${loose} ${loose === 1 ? "was" : "were"} not.`} ${gone ? `Of the ${digits} numbers, ${gone} came out wrong or not at all.` : `All ${digits} numbers came out right.`}

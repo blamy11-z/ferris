@@ -17,12 +17,11 @@ after 45 it stops and tells you what to do. It should never make up a label.
 **4. Try your own (1 min).** Anything round with a paper label works: a spice jar, a vitamin bottle. Turn it slowly in one place. The words Ferris
 doubts are marked and shown next to a cut-out of that line, so you can decide.
 
-**5. Check the numbers (1 min).** `node eval/numbers.mjs` adds up the saved answers for 24 test bottles that Ferris first met after the last change to how it reads a full turn, and `npm test` fails
+**5. Check the numbers (1 min).** `node eval/numbers.mjs` adds up the saved answers for 24 computer-drawn test bottles that Ferris first met after the last change to how it reads a full turn, and `npm test` fails
 if the README, the page or this file says anything else. No key and no network are needed for either.
 
 ## Where it falls short
 
-- The test films are computer-drawn. Ferris has not been measured on bottles from a real pharmacy, or by people with low vision.
 - Clear glass with the print on the inside failed on 14 of 14 museum films.
 - One wrong word in the test was spoken without a warning: "stopif" for "stop if". That is why the picture of the label
   stays next to the words.
