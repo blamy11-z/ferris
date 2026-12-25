@@ -78,7 +78,7 @@
  {
   "id": "can-16",
   "words": 65,
-  "read": 43,
+  "read": 44,
   "nameWords": 6,
   "name": 6,
   "sideWords": 0,
@@ -130,26 +130,25 @@
  {
   "id": "can-18",
   "words": 66,
-  "read": 59,
+  "read": 64,
   "nameWords": 7,
   "name": 7,
   "sideWords": 0,
   "side": 0,
-  "said": 67,
-  "doubted": 8,
-  "wrong": 3,
+  "said": 66,
+  "doubted": 3,
+  "wrong": 1,
   "wrongUnmarked": [],
   "first": "Pine Bluff Pharmacy / 764 Alder St",
   "missed": [
-   "764 Alder St  (555) 0183",
-   "Qty 30   Refills 2   Discard after 10/15/2027"
+   "764 Alder St  (555) 0183"
   ],
-  "text": "Pine Bluff Pharmacy\n764 Alder St\n(5595) 0183\nRx 5864578\nDOLORES HAMMOND\nTAKE 1/2 TABLET BY MOUTH\nONCE DAILY AT NOON\nZANTROLINE 5 MG TABLET\nQty 30\nRefills 2\nDiscard after 10/15/20 12°\n\nThis medicine is a white tablet, oblong.\nPrescriber: Dr. Okafor\nFilled 12/02/2026 by KT\nStore at room temperature.\nQuestions? Ask your pharmacist.\n\nDO NOT TAKE WITH ANTACIDS\n\nMAY DISCOLOR URINE\n\nSWALLOW WHOLE WITH WATER"
+  "text": "Pine Bluff Pharmacy\n764 Alder St\n(5595) 0183\nRx 5864578\nDOLORES HAMMOND\nTAKE 1/2 TABLET BY MOUTH\nONCE DAILY AT NOON\nZANTROLINE 5 MG TABLET\nQty 30\nRefills 2\nDiscard after 10/15/2027\n\nThis medicine is a white tablet, oblong.\nPrescriber: Dr. Okafor\nFilled 12/02/2026 by KT\nStore at room temperature.\nQuestions? Ask your pharmacist.\n\nDO NOT TAKE WITH ANTACIDS\n\nMAY DISCOLOR URINE\n\nSWALLOW WHOLE WITH WATER"
  },
  {
   "id": "can-19",
   "words": 64,
-  "read": 57,
+  "read": 63,
   "nameWords": 6,
   "name": 6,
   "sideWords": 0,
@@ -162,8 +161,6 @@
   ],
   "first": "Corner Apothecary / 557 Bay St",
   "missed": [
-   "557 Bay St  (555) 0176",
-   "Qty 60   Refills 2   Discard after 10/18/2027",
    "This medicine is a white tablet, oblong."
   ],
   "text": "Corner Apothecary\n557 Bay St\n(555) 0176\nRx 2937053\nLEON FITZGERALD\nTAKE 2 CAPSULES BY MOUTH\nBEFORE BREAKFAST\nBRENVAPIN 40 MG CAPSULE\nQty 60\nRefills 2\nDiscard after 10/18/2027\n\nThis medicine is a white tablet, oblorg.\nPrescriber: Dr. Lindqvist\nFilled 12/02/2026 by KT\nStore at room temperature.\nQuestions? Ask your pharmacist.\n\nKEEP IN THE REFRIGERATOR\n\nDO NOT OPEN THE CAPSULE\n\nLIMIT TIME IN SUNLIGHT"
@@ -176,7 +173,7 @@
   "name": 7,
   "sideWords": 0,
   "side": 0,
-  "said": 62,
+  "said": 64,
   "doubted": 1,
   "wrong": 0,
   "wrongUnmarked": [],
@@ -287,7 +284,7 @@
  {
   "id": "can-26",
   "words": 64,
-  "read": 50,
+  "read": 51,
   "nameWords": 7,
   "name": 7,
   "sideWords": 0,
@@ -311,25 +308,25 @@
  {
   "id": "can-27",
   "words": 67,
-  "read": 58,
+  "read": 57,
   "nameWords": 7,
   "name": 7,
   "sideWords": 0,
   "side": 0,
-  "said": 64,
-  "doubted": 6,
+  "said": 62,
+  "doubted": 5,
   "wrong": 5,
   "wrongUnmarked": [
    "Jty"
   ],
-  "first": "Red River Rx / 173 Third st",
+  "first": "Red River Rx / 173 Third St",
   "missed": [
    "173 Third St  (555) 0143",
    "Qty 30   Refills 4   Discard after 02/05/2027",
    "This medicine is a white tablet, oblong.",
    "Filled 12/02/2026 by KT"
   ],
-  "text": "Red River Rx\n173 Third st\n(35%) 014)\nRx 4012150\nCLIFFORD BANKS\nTAKE 4 TABLETS ON DAY ONE\nTHEN 1 TABLET DAILY\nOXAMERIDE 200 MG TABLET\nJty 30\nRefills 4\n\nThis medicine 1s a white tablet, oblong.\nPrescriber: Dr. Shah\nFilled 12/02/2026 by KY\nStore at room temperature.\nQuestions? Ask your pharmacist,\n\nFINISH EVERY TABLET\n\nTAKE ONE HOUR BEFORE MEALS\n\nMAY UPSET YOUR STOMACH"
+  "text": "Red River Rx\n173 Third St\n(55%) 014}\nRx 4012150\nCLIFFORD BANKS\nTAKE 4 TABLETS ON DAY ONE\nTHEN 1 TABLET DAILY\nOXAMERIDE 200 MG TABLET\nJty 30\n\nThis medicine 1s a white tablet, oblong.\nPrescriber: Dr. Shah\nFilled 12/02/2026 by KY\nStore at room temperature.\nQuestions? Ask your pharmacist,\n\nFINISH EVERY TABLET\n\nTAKE ONE HOUR BEFORE MEALS\n\nMAY UPSET YOUR STOMACH"
  },
  {
   "id": "can-28",
@@ -440,7 +437,7 @@
  {
   "id": "can-34",
   "words": 65,
-  "read": 59,
+  "read": 65,
   "nameWords": 6,
   "name": 6,
   "sideWords": 0,
@@ -450,29 +447,26 @@
   "wrong": 0,
   "wrongUnmarked": [],
   "first": "Harborview Pharmacy / 384 Lake St",
-  "missed": [
-   "384 Lake St  (555) 0173",
-   "Qty 60   Refills 4   Discard after 10/16/2027"
-  ],
+  "missed": [],
   "text": "Harborview Pharmacy\n384 Lake St\n(555) 0173\nRx 4140526\nNADINE BEAUMONT\nTAKE 1 TABLET UP TO TWICE\nDAILY IF NEEDED FOR PANIC\nTELMIRAX 0.25 MG TABLET\nQty 60\nRefills 4\nDiscard after 10/16/2027\n\nThis medicine is a white tablet, oblong.\nPrescriber: Dr. Moreau\nFilled 12/02/2026 by KT\nStore at room temperature.\nQuestions? Ask your pharmacist.\n\nDO NOT DRINK ALCOHOL\n\nDO NOT OPERATE MACHINES\n\nHABIT FORMING"
  },
  {
   "id": "can-35",
   "words": 67,
-  "read": 60,
+  "read": 62,
   "nameWords": 7,
   "name": 7,
   "sideWords": 0,
   "side": 0,
   "said": 67,
   "doubted": 11,
-  "wrong": 4,
+  "wrong": 5,
   "wrongUnmarked": [],
   "first": "Cedar Falls Drug / 310 Cobb St",
   "missed": [
    "318 Cobb St  (555) 0143",
    "Qty 90   Refills 4   Discard after 03/27/2027"
   ],
-  "text": "Cedar Falls Drug\n310 Cobb St\n(855) 014)\nRx 8493875\nERNEST MCALLISTER\nTAKE 1 TABLET BY MOUTH\nAT 6 PM EVERY EVENING\nWARFELLIN 7.5 MG TABLET\nQty 30\nRefills 4\nDiscard after 03/27/2027\n\nThis medicine is a white tablet, oblong.\nprescriber: Dr, Tanaka\nFilled 12/02/2026 by KT\nStore At room temperature.\nQuestions? Ask your pharmacist.\n\nDO NOT TAKE IBUPROFEN\n\nKEEP YOUR BLOOD TEST DATES\n\nREPORT ANY BLEEDING"
+  "text": "Cedar Falls Drug\n310 Cobb St\n(855) 014)\nRx 8493875\nERNEST MCALLISTER\nTAKE 1 TABLET BY MOUTH\nAT 6 PM EVERY EVENING\nWARFELLIN 7.5 MG TABLET\nSty 30\nRefills 4\nDiscard after 03/27/2027\n\nThis medicine is a white tablet, oblong.\nprescriber: Dr, Tanaka\nFilled 12/02/2026 by KT\nStore At room temperature.\nQuestions? Ask your pharmacist.\n\nDO NOT TAKE IBUPROFEN\n\nKEEP YOUR BLOOD TEST DATES\n\nREPORT ANY BLEEDING"
  }
 ]

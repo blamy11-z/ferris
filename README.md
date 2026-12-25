@@ -50,12 +50,12 @@ Steps 1 to 6 and all of the logic around the reader were written for this projec
 <!-- numbers -->
 | 24 drawn bottles Ferris had never seen | Words read correctly | |
 |---|---|---|
-| The best single still of each film | 537 of 1,395 | 38.5% |
-| 12 stills all the way round, read one by one | 1,151 of 1,395 | 82.5% |
-| **One turn, laid flat by Ferris** | 1,337 of 1,395 | 95.8% |
+| The best single still of each film | 572 of 1,404 | 40.7% |
+| 12 stills all the way round, read one by one | 1,170 of 1,404 | 83.3% |
+| **One turn, laid flat by Ferris** | 1,393 of 1,404 | 99.2% |
 
-Ferris spoke 1,365 words from these labels and marked 33 of them as unsure. 10 were wrong: 4 of those were marked, 6 were not. Of the 270 numbers, 10 came out wrong or not at all.
-On 24 earlier bottles with print half that size, which I had also used for tuning, it read 1,408 of 1,572 words (89.6%).
+Ferris spoke 1,400 words from these labels and marked 28 of them as unsure. 6 were wrong: 5 of those were marked, 1 was not. Of the 270 numbers, 5 came out wrong or not at all.
+On 24 earlier bottles with print half that size, which I had also used for tuning, it read 1,428 of 1,572 words (90.8%).
 <!-- /numbers -->
 
 The films are drawn by `eval/make_vials.py`, with shake, glare, noise and an unknown distance to the camera, and print in the
@@ -66,13 +66,17 @@ For the last row every film was given to the finished page in Chrome, the way a 
 Ferris first met the 8 labels in this table after its last change, 3 films of each. Five sets of 24 before them were meant to be this
 test. I fixed what each set showed me, so none of the five counts any more:
 
-- The third came out at 1,361 of 1,389 words, and where the typeface draws a 1 as a plain stroke, "take 1 tablet" was read as
+- The third came out at 1,368 of 1,389 words, and where the typeface draws a 1 as a plain stroke, "take 1 tablet" was read as
   "take tablet" without a warning (`results/vials-earlier-set.json`).
-- The fourth came out at 1,405 of 1,410 when a script took the films from the disk (`results/vials-earlier-direct.json`), and at 1,379 on the page
+- The fourth came out at 1,408 of 1,410 when a script took the films from the disk (`results/vials-earlier-direct.json`), and at 1,379 on the page
   (`results/vials-earlier-page.json`). The page had stopped filming one bottle too early, before the label had come all the way round.
-- The fifth came out at 1,337 of 1,395 on the page (`results/vials-earlier-fifth.json`). Chrome shows these films in slightly different colors than
+- The fifth came out at 1,361 of 1,395 on the page (`results/vials-earlier-fifth.json`). Chrome shows these films in slightly different colors than
   my script did, so Ferris took yellow and red stickers for amber plastic and cut them short, and six wrong words had no warning. Now it
   measures every color against the white of the paper.
+
+Before the sixth set I also changed how words are counted: a line with wide gaps that comes out in two or three pieces now counts as read.
+The older sets are counted again that way here. Before, the third, fourth and fifth stood at 1,361, 1,405 and 1,337. The run of the fourth
+set on the page kept no text, so its 1,379 is still the older count.
 
 **Ferris has not been measured on bottles from a real pharmacy yet, or by people with low vision.**
 
@@ -81,7 +85,8 @@ said that part of the last one was missing (`results/youtube.json` has the video
 so they are a check and not a blind test. Nobody has typed out what is printed on those cans, so there is no score for the words.
 
 `node eval/numbers.mjs` adds the table up again from `results/`. The raw answer for every bottle is in there.
-It also counts the printed numbers that came out wrong or not at all, because a lost "1" is worse than a lost "room".
+It also counts the printed numbers that came out wrong or not at all, because a lost "1" is worse than a lost "room". The count is strict:
+when a line comes out in two pieces and one of them has a mistake, the right words of the shorter piece count as lost too.
 
 ## What it cannot do
 

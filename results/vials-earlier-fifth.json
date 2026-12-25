@@ -45,7 +45,7 @@
   "id": "can-134",
   "whole": true,
   "words": 59,
-  "read": 53,
+  "read": 59,
   "said": 59,
   "doubted": 1,
   "wrong": 0,
@@ -55,17 +55,14 @@
   "numbersLost": [
    "90"
   ],
-  "missed": [
-   "424 Summit St  (555) 0176",
-   "Qty 90   Refills 4   Discard after 04/18/2027"
-  ],
+  "missed": [],
   "text": "Granite Falls Pharmacy\n424 Summit St\n(555) 0176\nRx 5124797\nHARRIET DUNMORE\nTAKE 1 TABLET EACH WEEK\nON WEDNESDAY MORNING\nALENDROMAX 70 MG TABLET\nQty 90\nRefills 4\nDiscard after 04/18/2027\nRound white tablet\nDr. Brandt\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nSIT UP FOR 30\nMINUTES\nSWALLOW WHOLE\nDRINK A FULL GLASS\nOF WATER"
  },
  {
   "id": "can-135",
   "whole": true,
   "words": 58,
-  "read": 52,
+  "read": 58,
   "said": 58,
   "doubted": 2,
   "wrong": 0,
@@ -75,10 +72,7 @@
   "numbersLost": [
    "30"
   ],
-  "missed": [
-   "305 Third St  (555) 0145",
-   "Qty 30   Refills 2   Discard after 01/05/2027"
-  ],
+  "missed": [],
   "text": "Beacon Hill Drug\n305 Third St\n(555) 0145\nRx 5380325\nTHEODORE QUILL\nTAKE 1 CAPSULE 3 TIMES\nA DAY FOR NERVE PAIN\nGABAPENTOL 300 MG CAPSULE\nQty 30\nRefills 2\nDiscard after 01/05/2027\nRound white tablet\nDr. Shah\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nDO NOT STOP SUDDENLY\nMAY CAUSE DIZZINESS\nASK BEFORE DRIVING"
  },
  {
@@ -255,7 +249,7 @@
   "id": "can-146",
   "whole": true,
   "words": 58,
-  "read": 52,
+  "read": 58,
   "said": 58,
   "doubted": 1,
   "wrong": 0,
@@ -265,17 +259,14 @@
   "numbersLost": [
    "90"
   ],
-  "missed": [
-   "895 Summit St  (555) 0166",
-   "Qty 90   Refills 4   Discard after 01/15/2027"
-  ],
+  "missed": [],
   "text": "Willow Creek RX\n895 Summit St\n(555) 0166\nRx 7479809\nANTOINETTE GRIER\nTAKE 1 TABLET 60 MINUTES\nBEFORE BREAKFAST\nLEVOTHYREX 88 MCG TABLET\nQty 90\nRefills 4\nDiscard after 01/15/2027\nRound white tablet\nDr. Brandt\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nTAKE WITH WATER\nONLY\nNO CALCIUM FOR 4\nHOURS\nDO NOT SWITCH\nBRANDS"
  },
  {
   "id": "can-147",
   "whole": true,
   "words": 58,
-  "read": 52,
+  "read": 58,
   "said": 58,
   "doubted": 2,
   "wrong": 0,
@@ -285,10 +276,7 @@
   "numbersLost": [
    "30"
   ],
-  "missed": [
-   "879 Third St  (555) 0168",
-   "Qty 30   Refills 4   Discard after 03/24/2027"
-  ],
+  "missed": [],
   "text": "Station Square Pharmacy\n879 Third St\n(555) 0168\nRx 4355385\nRUPERT ALDANA\nTAKE 6 TABLETS ONCE A\nWEEK, EVERY SUNDAY\nMETHOTRAX 2.5 MG TABLET\nQty 30\nRefills 4\nDiscard after 03/24/2027\nRound white tablet\nDr. Shah\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nNEVER TAKE THIS DAILY\nAVOID ALCOHOL\nCALL IF YOU GET A FEVER"
  },
  {

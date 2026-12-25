@@ -89,7 +89,7 @@
  {
   "id": "can-105",
   "words": 61,
-  "read": 58,
+  "read": 59,
   "nameWords": 7,
   "name": 7,
   "sideWords": 0,
@@ -193,7 +193,7 @@
  {
   "id": "can-87",
   "words": 61,
-  "read": 57,
+  "read": 60,
   "nameWords": 7,
   "name": 7,
   "sideWords": 0,
@@ -204,7 +204,6 @@
   "wrongUnmarked": [],
   "first": "Tenth Street Pharmacy / 455 Third St (555) 0174",
   "missed": [
-   "Qty 30   Refills 1   Discard after 02/15/2027",
    "SIT UP FOR 30 MINUTES"
   ],
   "text": "Tenth Street Pharmacy\n455 Third St (555) 0174\nRx 8141734\nWENDELL ARCHER\nTAKE 3 TABLETS AT ONCE\nON THE FIRST OF THE MONTH\nPRAMOSET 1.25 MG TABLET\nQty 30 Refills 1\nDiscard after 02/15/2027\n\nRound white tablet\nDr. Shah\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\n\nSIT\nPLAIN WATER ONLY\n\nUP FOR 30 MINUTES\n\nNOT FOR DAILY USE"
@@ -281,7 +280,7 @@
  {
   "id": "can-92",
   "words": 55,
-  "read": 50,
+  "read": 53,
   "nameWords": 6,
   "name": 6,
   "sideWords": 0,

@@ -1,0 +1,392 @@
+[
+ {
+  "id": "can-156",
+  "whole": true,
+  "words": 60,
+  "read": 60,
+  "said": 59,
+  "doubted": 2,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 11,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Dogwood Drugs\n637 Alder St (555) 0182\nRx 8536336\nELLSWORTH PINE\nTAKE 1 CAPSULE 30 MINUTES\nAFTER THE SAME MEAL DAILY\nTAMSUVAL 0.4 MG CAPSULE\nQty 30 Refills 0 Discard after 04/24/2027\nRound white tablet\nDr. Okafor\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nMAY MAKE YOU FAINT\nDO NOT CRUSH OR CHEW\nTELL YOUR EYE SURGEON"
+ },
+ {
+  "id": "can-157",
+  "whole": true,
+  "words": 59,
+  "read": 59,
+  "said": 59,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 10,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Franklin Square Pharmacy\n369 Bay St (555) 0162\nRx 4701378\nWINIFRED ACOSTA\nTAKE 1 TABLET WITH LUNCH\nSKIP IT IF YOU DO NOT EAT\nINSUPREX 5 MG TABLET\nQty 60 Refills 2 Discard after 05/18/2027\nRound white tablet\nDr. Lindqvist\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nCARRY SUGAR\nCHECK SUGAR TWICE A\nDAY\nLIMIT ALCOHOL"
+ },
+ {
+  "id": "can-158",
+  "whole": true,
+  "words": 59,
+  "read": 59,
+  "said": 59,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 13,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Harvest Moon Apothecary\n497 Summit St (555) 0134\nRx 4079426\nAMBROSE KILGORE\nTAKE 2 TABLETS AT 9 AM\nAND 3 TABLETS AT 9 PM\nCARBAMEX 200 MG TABLET\nQty 90 Refills 4\nDiscard after 09/24/2027\nRound white tablet\nDr. Brandt\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nNO GRAPEFRUIT JUICE\nMAY BLUR YOUR VISION\nKEEP DRY"
+ },
+ {
+  "id": "can-159",
+  "whole": true,
+  "words": 57,
+  "read": 57,
+  "said": 57,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 11,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Lincoln Park Drug\n264 Third St (555) 0177\nRx 5103093\nGENEVA TRUITT\nTAKE 1 CAPSULE EVERY 12\nHOURS UNTIL ALL ARE GONE\nNITROFUREX 100 MG CAPSULE\nQty 30 Refills 2 Discard after 10/14/2027\nRound white tablet\nDr. Shah\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nTAKE WITH FOOD\nMAY TURN URINE BROWN\nAVOID ANTACIDS"
+ },
+ {
+  "id": "can-160",
+  "whole": true,
+  "words": 56,
+  "read": 56,
+  "said": 56,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 10,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Riverbend Pharmacy\n806 Lake St (555) 0186\nRx 5504606\nCORNELIUS HATCH\nTAKE 1 TABLET BY MOUTH\nEACH DAY AT BREAKFAST\nLISOPRAN 30 MG TABLET\nQty 60 Refills 1 Discard after 02/27/2027\nRound white tablet\nDr. Moreau\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nRISE SLOWLY\nNO SALT SUBSTITUTES\nCALL IF YOUR LIPS\nSWELL"
+ },
+ {
+  "id": "can-161",
+  "whole": true,
+  "words": 61,
+  "read": 56,
+  "said": 59,
+  "doubted": 2,
+  "wrong": 3,
+  "wrongWords": [
+   "(5585)",
+   "STOPIF",
+   "GETA"
+  ],
+  "wrongUnmarked": [
+   "STOPIF"
+  ],
+  "numbers": 12,
+  "numbersLost": [
+   "555"
+  ],
+  "missed": [
+   "414 Cobb St  (555) 0157",
+   "STOP IF YOU GET A"
+  ],
+  "text": "Hudson Family Drug\n414 Cobb St (5585) 0157\nRx 6739923\nMYRTLE JEFFERSON\nTAKE 1 TABLET 4 TIMES\nA DAY FOR 10 DAYS\nPENICORIL 500 MG TABLET\nQty 90 Refills 0 Discard after 06/18/2027\nRound white tablet\nDr. Tanaka\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nFINISH ALL TABLETS\nTAKE ON EMPTY\nSTOMACH\nSTOPIF YOU GETA\nRASH"
+ },
+ {
+  "id": "can-162",
+  "whole": true,
+  "words": 57,
+  "read": 57,
+  "said": 57,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 11,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Sycamore Street Rx\n644 Alder St (555) 0128\nRx 3939593\nLELAND BROUSSARD\nTAKE 1/2 TABLET AT\nBEDTIME FOR 1 WEEK\nTRAZOLAM 150 MG TABLET\nQty 30 Refills 1 Discard after 02/02/2027\nRound white tablet\nDr. Okafor\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nMAY CAUSE DROWSINESS\nDO NOT DRINK ALCOHOL\nGET UP WITH CARE"
+ },
+ {
+  "id": "can-163",
+  "whole": true,
+  "words": 59,
+  "read": 59,
+  "said": 59,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 12,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Capitol Pharmacy\n919 Bay St (555) 0147\nRx 8896766\nOPAL STURGEON\nTAKE 4 TABLETS TODAY,\n3 TOMORROW, THEN 2 DAILY\nPREDNIVAL 10 MG TABLET\nQty 60 Refills 2 Discard after 01/23/2027\nRound white tablet\nDr. Lindqvist\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nTAKE WITH FOOD\nDO NOT STOP ON YOUR\nOWN\nMAY RAISE BLOOD\nSUGAR"
+ },
+ {
+  "id": "can-164",
+  "whole": true,
+  "words": 60,
+  "read": 59,
+  "said": 60,
+  "doubted": 3,
+  "wrong": 1,
+  "wrongWords": [
+   "go"
+  ],
+  "wrongUnmarked": [],
+  "numbers": 11,
+  "numbersLost": [
+   "90"
+  ],
+  "missed": [
+   "Qty 90   Refills 4   Discard after 08/24/2027"
+  ],
+  "text": "Dogwood Drugs\n202 Summit St (555) 0167\nRx 2957691\nELLSWORTH PINE\nTAKE 1 CAPSULE 30 MINUTES\nAFTER THE SAME MEAL DAILY\nTAMSUVAL 0.4 MG CAPSULE\nQty go Refills 4 Discard after 08/24/2027\nRound white tablet\nDr. Brandt\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nMAY MAKE YOU\nFAINT\nDO NOT CRUSH OR\nCHEW\nTELL YOUR EYE\nSURGEON"
+ },
+ {
+  "id": "can-165",
+  "whole": true,
+  "words": 59,
+  "read": 59,
+  "said": 59,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 10,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Franklin Square Pharmacy\n973 Third St (555) 0194\nRx 3719960\nWINIFRED ACOSTA\nTAKE 1 TABLET WITH LUNCH\nSKIP IT IF YOU DO NOT EAT\nINSUPREX 5 MG TABLET\nQty 30 Refills 4 Discard after 04/22/2027\nRound white tablet\nDr. Shah\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nCARRY SUGAR\nCHECK SUGAR TWICE A DAY\nLIMIT ALCOHOL"
+ },
+ {
+  "id": "can-166",
+  "whole": true,
+  "words": 59,
+  "read": 59,
+  "said": 59,
+  "doubted": 2,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 13,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Harvest Moon Apothecary\n843 Lake St (555) 0165\nRx 5923535\nAMBROSE KILGORE\nTAKE 2 TABLETS AT 9 AM\nAND 3 TABLETS AT 9 PM\nCARBAMEX 200 MG TABLET\nQty 60 Refills 3 Discard after 03/10/2027\nRound white tablet\nDr. Moreau\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nNO GRAPEFRUIT JUICE\nMAY BLUR YOUR\nVISION\nKEEP DRY"
+ },
+ {
+  "id": "can-167",
+  "whole": true,
+  "words": 57,
+  "read": 57,
+  "said": 57,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 11,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Lincoln Park Drug\n123 Cobb St (555) 0173\nRx 8441580\nGENEVA TRUITT\nTAKE 1 CAPSULE EVERY 12\nHOURS UNTIL ALL ARE GONE\nNITROFUREX 100 MG CAPSULE\nQty 90 Refills 3 Discard after 04/24/2027\nRound white tablet\nDr. Tanaka\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nTAKE WITH FOOD\nMAY TURN URINE\nBROWN\nAVOID ANTACIDS"
+ },
+ {
+  "id": "can-168",
+  "whole": true,
+  "words": 56,
+  "read": 56,
+  "said": 56,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 10,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Riverbend Pharmacy\n560 Alder St (555) 0117\nRx 2069389\nCORNELIUS HATCH\nTAKE 1 TABLET BY MOUTH\nEACH DAY AT BREAKFAST\nLISOPRAN 30 MG TABLET\nQty 30 Refills 3 Discard after 01/26/2027\nRound white tablet\nDr. Okafor\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nRISE SLOWLY\nNO SALT SUBSTITUTES\nCALL IF YOUR LIPS SWELL"
+ },
+ {
+  "id": "can-169",
+  "whole": true,
+  "words": 61,
+  "read": 61,
+  "said": 61,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 12,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Hudson Family Drug\n210 Bay St (555) 0190\nRx 8105080\nMYRTLE JEFFERSON\nTAKE 1 TABLET 4 TIMES\nA DAY FOR 10 DAYS\nPENICORIL 500 MG TABLET\nQty 60 Refills 4 Discard after 02/17/2027\nRound white tablet\nDr. Lindqvist\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nFINISH ALL TABLETS\nTAKE ON EMPTY\nSTOMACH\nSTOP IF YOU GET A\nRASH"
+ },
+ {
+  "id": "can-170",
+  "whole": true,
+  "words": 57,
+  "read": 57,
+  "said": 57,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 11,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Sycamore Street Rx\n629 Summit St (555) 0128\nRx 7534608\nLELAND BROUSSARD\nTAKE 1/2 TABLET AT\nBEDTIME FOR 1 WEEK\nTRAZOLAM 150 MG TABLET\nQty 90 Refills 1\nDiscard after 04/02/2027\nRound white tablet\nDr. Brandt\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nMAY CAUSE\nDROWSINESS\nDO NOT DRINK\nALCOHOL\nGET UP WITH CARE"
+ },
+ {
+  "id": "can-171",
+  "whole": true,
+  "words": 59,
+  "read": 59,
+  "said": 59,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 12,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Capitol Pharmacy\n652 Third St (555) 0147\nRx 4773925\nOPAL STURGEON\nTAKE 4 TABLETS TODAY,\n3 TOMORROW, THEN 2 DAILY\nPREDNIVAL 10 MG TABLET\nQty 30 Refills 1\nDiscard after 08/04/2027\nRound white tablet\nDr. Shah\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nTAKE WITH FOOD\nDO NOT STOP ON YOUR OWN\nMAY RAISE BLOOD SUGAR"
+ },
+ {
+  "id": "can-172",
+  "whole": true,
+  "words": 60,
+  "read": 60,
+  "said": 60,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 11,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Dogwood Drugs\n862 Lake St (555) 0188\nRx 2254509\nELLSWORTH PINE\nTAKE 1 CAPSULE 30 MINUTES\nAFTER THE SAME MEAL DAILY\nTAMSUVAL 0.4 MG CAPSULE\nQty 60 Refills 2 Discard after 04/13/2027\nRound white tablet\nDr. Moreau\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nMAY MAKE YOU FAINT\nDO NOT CRUSH OR\nCHEW\nTELL YOUR EYE\nSURGEON"
+ },
+ {
+  "id": "can-173",
+  "whole": true,
+  "words": 59,
+  "read": 59,
+  "said": 59,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 10,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Franklin Square Pharmacy\n989 Cobb St (555) 0121\nRx 7851208\nWINIFRED ACOSTA\nTAKE 1 TABLET WITH LUNCH\nSKIP IT IF YOU DO NOT EAT\nINSUPREX 5 MG TABLET\nQty 90 Refills 3 Discard after 03/13/2027\nRound white tablet\nDr. Tanaka\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nCARRY SUGAR\nCHECK SUGAR\nTWICE A DAY\nLIMIT ALCOHOL"
+ },
+ {
+  "id": "can-174",
+  "whole": true,
+  "words": 59,
+  "read": 59,
+  "said": 59,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 13,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Harvest Moon Apothecary\n666 Alder St (555) 0170\nRx 5074994\nAMBROSE KILGORE\nTAKE 2 TABLETS AT 9 AM\nAND 3 TABLETS AT 9 PM\nCARBAMEX 200 MG TABLET\nQty 30 Refills 2 Discard after 05/23/2027\nRound white tablet\nDr. Okafor\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nNO GRAPEFRUIT JUICE\nMAY BLUR YOUR VISION\nKEEP DRY"
+ },
+ {
+  "id": "can-175",
+  "whole": true,
+  "words": 57,
+  "read": 57,
+  "said": 56,
+  "doubted": 2,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 11,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Lincoln Park Drug\n858 Bay St (555) 0112\nRx 5883629\nGENEVA TRUITT\nTAKE 1 CAPSULE EVERY 12\nHOURS UNTIL ALL ARE GONE\nNITROFUREX 100 MG CAPSULE\nQty 60 Refills 2 Discard after 03/01/2027\nRound white tablet\nDr. Lindqvist\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nTAKE WITH FOOD\nMAY TURN URINE\nBROWN\nAVOID ANTACIDS"
+ },
+ {
+  "id": "can-176",
+  "whole": true,
+  "words": 56,
+  "read": 55,
+  "said": 56,
+  "doubted": 2,
+  "wrong": 1,
+  "wrongWords": [
+   "go"
+  ],
+  "wrongUnmarked": [],
+  "numbers": 10,
+  "numbersLost": [
+   "90"
+  ],
+  "missed": [
+   "Qty 90   Refills 3   Discard after 02/16/2027"
+  ],
+  "text": "Riverbend Pharmacy\n279 Summit St (555) 0180\nRx 3562712\nCORNELIUS HATCH\nTAKE 1 TABLET BY MOUTH\nEACH DAY AT BREAKFAST\nLISOPRAN 30 MG TABLET\nQty go Refills 3 Discard after 02/16/2027\nRound white tablet\nDr. Brandt\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nRISE SLOWLY\nNO SALT\nSUBSTITUTES\nCALL IF YOUR LIPS\nSWELL"
+ },
+ {
+  "id": "can-177",
+  "whole": true,
+  "words": 61,
+  "read": 57,
+  "said": 61,
+  "doubted": 4,
+  "wrong": 1,
+  "wrongWords": [
+   "o"
+  ],
+  "wrongUnmarked": [],
+  "numbers": 12,
+  "numbersLost": [
+   "30",
+   "0"
+  ],
+  "missed": [
+   "Qty 30   Refills 0   Discard after 06/26/2027"
+  ],
+  "text": "Hudson Family Drug\n510 Third St (555) 0136\nRx 2850686\nMYRTLE JEFFERSON\nTAKE 1 TABLET 4 TIMES\nA DAY FOR 10 DAYS\nPENICORIL 500 MG TABLET\nQty 30 Refills o\nDiscard after 06/26/2027\nRound white tablet\nDr. Shah\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nFINISH ALL TABLETS\nTAKE ON EMPTY STOMACH\nSTOP IF YOU GET A RASH"
+ },
+ {
+  "id": "can-178",
+  "whole": true,
+  "words": 57,
+  "read": 57,
+  "said": 57,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 11,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Sycamore Street Rx\n949 Lake St (555) 0170\nRx 8257061\nLELAND BROUSSARD\nTAKE 1/2 TABLET AT\nBEDTIME FOR 1 WEEK\nTRAZOLAM 150 MG TABLET\nQty 60 Refills 3 Discard after 06/25/2027\nRound white tablet\nDr. Moreau\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nMAY CAUSE\nDROWSINESS\nDO NOT DRINK\nALCOHOL\nGET UP WITH CARE"
+ },
+ {
+  "id": "can-179",
+  "whole": true,
+  "words": 59,
+  "read": 59,
+  "said": 59,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 12,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Capitol Pharmacy\n472 Cobb St (555) 0153\nRx 5359827\nOPAL STURGEON\nTAKE 4 TABLETS TODAY,\n3 TOMORROW, THEN 2 DAILY\nPREDNIVAL 10 MG TABLET\nQty 90 Refills 1 Discard after 08/01/2027\nRound white tablet\nDr. Tanaka\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nTAKE WITH FOOD\nDO NOT STOP ON\nYOUR OWN\nMAY RAISE BLOOD\nSUGAR"
+ }
+]

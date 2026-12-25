@@ -98,7 +98,7 @@
  {
   "id": "can-114",
   "words": 58,
-  "read": 55,
+  "read": 58,
   "nameWords": 7,
   "name": 7,
   "sideWords": 0,
@@ -108,9 +108,7 @@
   "wrong": 0,
   "wrongUnmarked": [],
   "first": "Old Mill Drugs / 813 Alder St (555) 0158",
-  "missed": [
-   "Qty 30   Refills 1   Discard after 08/20/2027"
-  ],
+  "missed": [],
   "text": "Old Mill Drugs\n813 Alder St (555) 0158\nRx 4479621\nESTHER VALENTINE\nTAKE 1 TABLET WITH\nBREAKFAST AND 1 WITH DINNER\nGLUCARIDE 850 MG TABLET\nQty 30 Refills 1\nDiscard after 08/20/2027\n\nRound white tablet\nDr. Okafor\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\n\nCHECK BLOOD SUGAR DAILY\n\nDO NOT SKIP MEALS\n\nTAKE WITH FOOD"
  },
  {
