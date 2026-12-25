@@ -10,6 +10,7 @@ export const TROUBLE = {
   denied: ["The camera is switched off for this page.", "Allow the camera in your browser settings, or film one slow turn with your phone and choose the video here."],
   broken: ["I could not open a camera.", "Allow the camera in your browser settings, or film one slow turn with your phone and choose the video here."],
   film: ["This video will not open.", "Try an MP4 or MOV file straight from your phone."],
+  load: ["Ferris did not load completely.", "Check your connection, reload the page and try again."],
   short: ["That was too short.", "Turn the bottle all the way round, about ten seconds for one full turn."],
   nothing: ["I could not follow the label.", "Hold the bottle upright, fill about half the picture with it, and turn it slowly in one place. Clear glass with print on the inside does not work yet."],
 };

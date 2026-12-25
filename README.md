@@ -39,8 +39,8 @@ npm run build    # the finished site in dist/
    agree. A number has to pass a stricter test. Everything else is marked "not sure", on the screen and in the voice. Rows of
    letters that no word has covered are read once more, because Tesseract can drop half of a warning. A digit that was passed
    over is read alone, because it can be the dose, and it always counts as "not sure" (`src/core/read.js`).
-8. **Say it.** "10 MG" is said as "10 milligrams" and "Rx 4471902" digit by digit. How to take the medicine comes first, the
-   address and the numbers last, and a warning printed on two lines is said in one breath (`src/core/spoken.js`). The
+8. **Say it.** "10 MG" is said as "10 milligrams" and "Rx 4471902" digit by digit. The names and how to take the medicine
+   come first, the address and the numbers last, and a warning printed on two lines is said in one breath (`src/core/spoken.js`). The
    sentences Ferris knows beforehand are recordings, so help comes at once (`src/ui/voice.js`).
 
 Steps 1 to 6 and all of the logic around the reader were written for this project, in plain JavaScript without a vision library.

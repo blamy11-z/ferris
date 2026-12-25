@@ -27,7 +27,8 @@
     "sure": true
    }
   ],
-  "why": "This typeface draws a 1 as a plain stroke."
+  "why": "This typeface draws a 1 as a plain stroke.",
+  "heard": "take 1, not sure, tablet by mouth"
  },
  {
   "file": "line-2.webp",
@@ -65,7 +66,8 @@
     "sure": true
    }
   ],
-  "why": "These old-style zeros look like a small o."
+  "why": "These old-style zeros look like a small o.",
+  "heard": "quantity 9o, not sure, Refills 2, Discard after June 18, 2027"
  },
  {
   "file": "line-3.webp",
@@ -83,6 +85,7 @@
     "sure": true
    }
   ],
-  "why": "The edge of the sticker looked like a 1."
+  "why": "The edge of the sticker looked like a 1.",
+  "heard": "1NO, not sure, grapefruit"
  }
 ]
