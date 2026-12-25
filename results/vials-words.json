@@ -56,7 +56,7 @@
   "sideWords": 0,
   "side": 0,
   "said": 36,
-  "doubted": 5,
+  "doubted": 6,
   "wrong": 4,
   "wrongUnmarked": [
    "NOUR"
@@ -84,7 +84,7 @@
   "sideWords": 0,
   "side": 0,
   "said": 52,
-  "doubted": 9,
+  "doubted": 13,
   "wrong": 7,
   "wrongUnmarked": [
    "UPTO"
@@ -111,7 +111,7 @@
   "sideWords": 0,
   "side": 0,
   "said": 61,
-  "doubted": 8,
+  "doubted": 10,
   "wrong": 6,
   "wrongUnmarked": [
    "Qry 90"
@@ -243,7 +243,7 @@
   "sideWords": 0,
   "side": 0,
   "said": 60,
-  "doubted": 19,
+  "doubted": 23,
   "wrong": 7,
   "wrongUnmarked": [],
   "first": "Pine Bluff Pharmacy / 363 Alder St (555)0118",
@@ -268,7 +268,7 @@
   "sideWords": 0,
   "side": 0,
   "said": 52,
-  "doubted": 9,
+  "doubted": 10,
   "wrong": 5,
   "wrongUnmarked": [
    "Qry"
@@ -293,7 +293,7 @@
   "sideWords": 0,
   "side": 0,
   "said": 57,
-  "doubted": 9,
+  "doubted": 10,
   "wrong": 3,
   "wrongUnmarked": [
    "Sty"
@@ -372,7 +372,7 @@
   "sideWords": 0,
   "side": 0,
   "said": 66,
-  "doubted": 0,
+  "doubted": 1,
   "wrong": 0,
   "wrongUnmarked": [],
   "first": "Pine Bluff Pharmacy / 547 Alder St (555) 0130",
@@ -423,7 +423,7 @@
   "sideWords": 0,
   "side": 0,
   "said": 57,
-  "doubted": 13,
+  "doubted": 17,
   "wrong": 5,
   "wrongUnmarked": [],
   "first": "Red River Rx / 530 Thad St (555)0114",

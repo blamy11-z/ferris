@@ -38,8 +38,8 @@
  {
   "id": "MSIoa8QFEPk",
   "shows": "a drink can",
-  "whole": false,
-  "degrees": 322
+  "whole": true,
+  "degrees": 360
  },
  {
   "id": "ZtwRG3GDvYI",
@@ -62,7 +62,7 @@
  {
   "id": "umN56EzzB5g",
   "shows": "a drink can",
-  "whole": false,
+  "whole": true,
   "degrees": 360
  }
 ]

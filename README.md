@@ -50,28 +50,38 @@ Steps 1 to 6 and all of the logic around the reader were written for this projec
 <!-- numbers -->
 | 24 drawn bottles Ferris had never seen | Words read correctly | |
 |---|---|---|
-| The best single still of each film | 594 of 1,410 | 42.1% |
-| 12 stills all the way round, read one by one | 1,196 of 1,410 | 84.8% |
-| **One turn, laid flat by Ferris** | 1,405 of 1,410 | 99.6% |
+| The best single still of each film | 537 of 1,395 | 38.5% |
+| 12 stills all the way round, read one by one | 1,151 of 1,395 | 82.5% |
+| **One turn, laid flat by Ferris** | 1,337 of 1,395 | 95.8% |
 
-Ferris spoke 1,408 words from these labels and marked 12 of them as unsure. One was wrong, and it was marked. All 279 numbers came out right.
+Ferris spoke 1,365 words from these labels and marked 33 of them as unsure. 10 were wrong: 4 of those were marked, 6 were not. Of the 270 numbers, 10 came out wrong or not at all.
 On 24 earlier bottles with print half that size, which I had also used for tuning, it read 1,408 of 1,572 words (89.6%).
 <!-- /numbers -->
 
 The films are drawn by `eval/make_vials.py`, with shake, glare, noise and an unknown distance to the camera, and print in the
 [average sizes measured on 85 real pharmacy labels](https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/412983).
 The stills come from the same films and go through the same text reader, so a sharper photo could do better than they do here.
-Ferris first met the 8 labels in this table after its last change, 3 films of each. Three sets of 24 before them were meant to be this
-test. The last of those came out at 1,361 of 1,389 words, and where the typeface draws a 1 as a plain stroke, "take 1 tablet" was read as
-"take tablet" without a warning (`results/vials-earlier-set.json`). I fixed what each set showed me, so none of the three counts any more.
+For the last row every film was given to the finished page in Chrome, the way a person would do it (`eval/page.mjs`).
+
+Ferris first met the 8 labels in this table after its last change, 3 films of each. Five sets of 24 before them were meant to be this
+test. I fixed what each set showed me, so none of the five counts any more:
+
+- The third came out at 1,361 of 1,389 words, and where the typeface draws a 1 as a plain stroke, "take 1 tablet" was read as
+  "take tablet" without a warning (`results/vials-earlier-set.json`).
+- The fourth came out at 1,405 of 1,410 when a script took the films from the disk (`results/vials-earlier-direct.json`), and at 1,379 on the page
+  (`results/vials-earlier-page.json`). The page had stopped filming one bottle too early, before the label had come all the way round.
+- The fifth came out at 1,337 of 1,395 on the page (`results/vials-earlier-fifth.json`). Chrome shows these films in slightly different colors than
+  my script did, so Ferris took yellow and red stickers for amber plastic and cut them short, and six wrong words had no warning. Now it
+  measures every color against the white of the paper.
+
 **Ferris has not been measured on bottles from a real pharmacy yet, or by people with low vision.**
 
-Some films were not mine. I tried 11 from YouTube, ten drink cans and one jar of capsules: 8 labels came out whole, and Ferris said
-of the other 3 that part was missing (`results/youtube.json` has the video ids). These films also showed me several faults, which I fixed,
+Some films were not mine. I tried 11 from YouTube, ten drink cans and one jar of capsules: 10 labels came out whole, and Ferris
+said that part of the last one was missing (`results/youtube.json` has the video ids). These films also showed me several faults, which I fixed,
 so they are a check and not a blind test. Nobody has typed out what is printed on those cans, so there is no score for the words.
 
 `node eval/numbers.mjs` adds the table up again from `results/`. The raw answer for every bottle is in there.
-`eval/doses.mjs` counts the printed numbers that came out wrong or not at all, because a lost "1" is worse than a lost "room".
+It also counts the printed numbers that came out wrong or not at all, because a lost "1" is worse than a lost "room".
 
 ## What it cannot do
 

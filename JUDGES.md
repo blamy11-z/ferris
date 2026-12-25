@@ -24,5 +24,5 @@ if the README, the page or this file says anything else. No key and no network a
 
 - The test films are computer-drawn. Ferris has not been measured on bottles from a real pharmacy, or by people with low vision.
 - Clear glass with the print on the inside failed on 14 of 14 museum films.
-- No wrong word in the test was spoken without a warning, but in the set of 24 before it two were. That is why the picture of the label
+- Six wrong words in the test were spoken without a warning. That is why the picture of the label
   stays next to the words.

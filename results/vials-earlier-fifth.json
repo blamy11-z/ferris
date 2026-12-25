@@ -1,0 +1,438 @@
+[
+ {
+  "id": "can-132",
+  "whole": true,
+  "words": 61,
+  "read": 61,
+  "said": 61,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 13,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Kingsley Drug Store\n867 Alder St (555) 0128\nRx 6226203\nVIOLET SAMUELSON\nTAKE 2 TABLETS AT 7 AM\nAND 1 TABLET AT 2 PM\nFUROSELIX 20 MG TABLET\nQty 30 Refills 2 Discard after 05/07/2027\nRound white tablet\nDr. Okafor\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nWEIGH YOURSELF DAILY\nEAT A BANANA EACH DAY\nSTAND UP SLOWLY"
+ },
+ {
+  "id": "can-133",
+  "whole": true,
+  "words": 59,
+  "read": 53,
+  "said": 55,
+  "doubted": 1,
+  "wrong": 2,
+  "wrongWords": [
+   "TH/",
+   "GRAPE"
+  ],
+  "wrongUnmarked": [
+   "TH/",
+   "GRAPE"
+  ],
+  "numbers": 12,
+  "numbersLost": [
+   "3"
+  ],
+  "missed": [
+   "STOP IF YOU VOMIT",
+   "NO MORE THAN 3 A DAY",
+   "AVOID GRAPEFRUIT"
+  ],
+  "text": "Parkside Apothecary\n682 Bay St (555) 0133\nRx 4601539\nBERNARD OYELARAN\nTAKE 2 CAPSULES NOW, THEN\n1 CAPSULE AN HOUR LATER\nCOLCHIDINE 0.6 MG CAPSULE\nQty 60 Refills 0 Discard after 05/13/2027\nRound white tablet\nDr. Lindqvist\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nSTOP IF YOU\nNO MORE TH/\nAVOID GRAPE"
+ },
+ {
+  "id": "can-134",
+  "whole": true,
+  "words": 59,
+  "read": 53,
+  "said": 59,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 11,
+  "numbersLost": [
+   "90"
+  ],
+  "missed": [
+   "424 Summit St  (555) 0176",
+   "Qty 90   Refills 4   Discard after 04/18/2027"
+  ],
+  "text": "Granite Falls Pharmacy\n424 Summit St\n(555) 0176\nRx 5124797\nHARRIET DUNMORE\nTAKE 1 TABLET EACH WEEK\nON WEDNESDAY MORNING\nALENDROMAX 70 MG TABLET\nQty 90\nRefills 4\nDiscard after 04/18/2027\nRound white tablet\nDr. Brandt\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nSIT UP FOR 30\nMINUTES\nSWALLOW WHOLE\nDRINK A FULL GLASS\nOF WATER"
+ },
+ {
+  "id": "can-135",
+  "whole": true,
+  "words": 58,
+  "read": 52,
+  "said": 58,
+  "doubted": 2,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 11,
+  "numbersLost": [
+   "30"
+  ],
+  "missed": [
+   "305 Third St  (555) 0145",
+   "Qty 30   Refills 2   Discard after 01/05/2027"
+  ],
+  "text": "Beacon Hill Drug\n305 Third St\n(555) 0145\nRx 5380325\nTHEODORE QUILL\nTAKE 1 CAPSULE 3 TIMES\nA DAY FOR NERVE PAIN\nGABAPENTOL 300 MG CAPSULE\nQty 30\nRefills 2\nDiscard after 01/05/2027\nRound white tablet\nDr. Shah\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nDO NOT STOP SUDDENLY\nMAY CAUSE DIZZINESS\nASK BEFORE DRIVING"
+ },
+ {
+  "id": "can-136",
+  "whole": true,
+  "words": 54,
+  "read": 52,
+  "said": 53,
+  "doubted": 3,
+  "wrong": 2,
+  "wrongWords": [
+   "-airmount",
+   "21armacy"
+  ],
+  "wrongUnmarked": [],
+  "numbers": 10,
+  "numbersLost": [],
+  "missed": [
+   "Fairmount Pharmacy"
+  ],
+  "text": "-airmount 21armacy\n550 Lake St (555) 0169\nRx 7464699\nLUCILLE HARGROVE\nTAKE 1 TABLET BY MOUTH\nEVERY EVENING\nPROVASTAT 40 MG TABLET\nQty 60 Refills 4 Discard after 03/27/2027\nRound white tablet\nDr. Moreau\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nAVOID GRAPEFRUIT\nREPORT MUSCLE PAIN\nDO NOT TAKE IF\nPREGNANT"
+ },
+ {
+  "id": "can-137",
+  "whole": true,
+  "words": 58,
+  "read": 58,
+  "said": 57,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 11,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Canal Street Drugs\n968 Cobb St (555) 0195\nRx 3568611\nDESMOND WHITFIELD\nTAKE 1 TABLET EVERY 8\nHOURS IF YOU ARE DIZZY\nANTIVERTIN 12.5 MG TABLET\nQty 90 Refills 4 Discard after 03/22/2027\nRound white tablet\nDr. Tanaka\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nMAY MAKE YOU\nSLEEPY\nAVOID ALCOHOL\nDO NOT CLIMB\nLADDERS"
+ },
+ {
+  "id": "can-138",
+  "whole": true,
+  "words": 58,
+  "read": 58,
+  "said": 58,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 12,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Willow Creek Rx\n241 Alder St (555) 0118\nRx 4248192\nANTOINETTE GRIER\nTAKE 1 TABLET 60 MINUTES\nBEFORE BREAKFAST\nLEVOTHYREX 88 MCG TABLET\nQty 30 Refills 4 Discard after 10/09/2027\nRound white tablet\nDr. Okafor\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nTAKE WITH WATER ONLY\nNO CALCIUM FOR 4\nHOURS\nDO NOT SWITCH BRANDS"
+ },
+ {
+  "id": "can-139",
+  "whole": true,
+  "words": 58,
+  "read": 58,
+  "said": 58,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 10,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Station Square Pharmacy\n510 Bay St (555) 0196\nRx 6289097\nRUPERT ALDANA\nTAKE 6 TABLETS ONCE A\nWEEK, EVERY SUNDAY\nMETHOTRAX 2.5 MG TABLET\nQty 60 Refills 1 Discard after 11/07/2027\nRound white tablet\nDr. Lindqvist\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nNEVER TAKE THIS\nDAILY\nAVOID ALCOHOL\nCALL IF YOU GET A\nFEVER"
+ },
+ {
+  "id": "can-140",
+  "whole": true,
+  "words": 61,
+  "read": 61,
+  "said": 59,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 13,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Kingsley Drug Store\n412 Summit St (555) 0152\nRx 8140914\nVIOLET SAMUELSON\nTAKE 2 TABLETS AT 7 AM\nAND 1 TABLET AT 2 PM\nFUROSELIX 20 MG TABLET\nQty 90 Refills 2 Discard after 05/13/2027\nRound white tablet\nDr. Brandt\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nWEIGH YOURSELF\nDAILY\nEAT A BANANA EACH\nDAY\nSTAND UP SLOWLY"
+ },
+ {
+  "id": "can-141",
+  "whole": true,
+  "words": 59,
+  "read": 59,
+  "said": 59,
+  "doubted": 2,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 12,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Parkside Apothecary\n574 Third St (555) 0148\nRx 2141050\nBERNARD OYELARAN\nTAKE 2 CAPSULES NOW, THEN\n1 CAPSULE AN HOUR LATER\nCOLCHIDINE 0.6 MG CAPSULE\nQty 30 Refills 0 Discard after 09/09/2027\nRound white tablet\nDr. Shah\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nSTOP IF YOU VOMIT\nNO MORE THAN 3 A DAY\nAVOID GRAPEFRUIT"
+ },
+ {
+  "id": "can-142",
+  "whole": true,
+  "words": 59,
+  "read": 59,
+  "said": 59,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 11,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Granite Falls Pharmacy\n680 Lake St (555) 0179\nRx 2252867\nHARRIET DUNMORE\nTAKE 1 TABLET EACH WEEK\nON WEDNESDAY MORNING\nALENDROMAX 70 MG TABLET\nQty 60 Refills 2 Discard after 10/08/2027\nRound white tablet\nDr. Moreau\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nSIT UP FOR 30 MINUTES\nSWALLOW WHOLE\nDRINK A FULL GLASS OF\nWATER"
+ },
+ {
+  "id": "can-143",
+  "whole": true,
+  "words": 58,
+  "read": 49,
+  "said": 52,
+  "doubted": 3,
+  "wrong": 3,
+  "wrongWords": [
+   "ESS",
+   "whiite",
+   "SUD"
+  ],
+  "wrongUnmarked": [
+   "ESS",
+   "SUD"
+  ],
+  "numbers": 11,
+  "numbersLost": [],
+  "missed": [
+   "Round white tablet",
+   "DO NOT STOP",
+   "SUDDENLY",
+   "MAY CAUSE DIZZINESS",
+   "ASK BEFORE DRIVING"
+  ],
+  "text": "ESS\nBeacon Hill Drug\n786 Cobb St (555) 0156\nRx 6532082\nTHEODORE QUILL\nTAKE 1 CAPSULE 3 TIMES\nA DAY FOR NERVE PAIN\nGABAPENTOL 300 MG CAPSULE\nQty 90 Refills 2 Discard after 08/08/2027\nRound whiite tablet\nDr. Tanaka\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nDO 1\nSUD\nASK"
+ },
+ {
+  "id": "can-144",
+  "whole": true,
+  "words": 54,
+  "read": 52,
+  "said": 52,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 10,
+  "numbersLost": [],
+  "missed": [
+   "Fairmount Pharmacy"
+  ],
+  "text": "552 Alder St (555) 0195\nRx 8659714\nLUCILLE HARGROVE\nTAKE 1 TABLET BY MOUTH\nEVERY EVENING\nPROVASTAT 40 MG TABLET\nQty 30 Refills 2 Discard after 10/27/2027\nRound white tablet\nDr. Okafor\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nAVOID GRAPEFRUIT\nREPORT MUSCLE PAIN\nDO NOT TAKE IF PREGNANT"
+ },
+ {
+  "id": "can-145",
+  "whole": true,
+  "words": 58,
+  "read": 58,
+  "said": 58,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 11,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Canal Street Drugs\n127 Bay St (555) 0154\nRx 6846275\nDESMOND WHITFIELD\nTAKE 1 TABLET EVERY 8\nHOURS IF YOU ARE DIZZY\nANTIVERTIN 12.5 MG TABLET\nQty 60 Refills 1 Discard after 03/25/2027\nRound white tablet\nDr. Lindqvist\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nMAY MAKE YOU SLEEPY\nAVOID ALCOHOL\nDO NOT CLIMB LADDERS"
+ },
+ {
+  "id": "can-146",
+  "whole": true,
+  "words": 58,
+  "read": 52,
+  "said": 58,
+  "doubted": 1,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 12,
+  "numbersLost": [
+   "90"
+  ],
+  "missed": [
+   "895 Summit St  (555) 0166",
+   "Qty 90   Refills 4   Discard after 01/15/2027"
+  ],
+  "text": "Willow Creek RX\n895 Summit St\n(555) 0166\nRx 7479809\nANTOINETTE GRIER\nTAKE 1 TABLET 60 MINUTES\nBEFORE BREAKFAST\nLEVOTHYREX 88 MCG TABLET\nQty 90\nRefills 4\nDiscard after 01/15/2027\nRound white tablet\nDr. Brandt\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nTAKE WITH WATER\nONLY\nNO CALCIUM FOR 4\nHOURS\nDO NOT SWITCH\nBRANDS"
+ },
+ {
+  "id": "can-147",
+  "whole": true,
+  "words": 58,
+  "read": 52,
+  "said": 58,
+  "doubted": 2,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 10,
+  "numbersLost": [
+   "30"
+  ],
+  "missed": [
+   "879 Third St  (555) 0168",
+   "Qty 30   Refills 4   Discard after 03/24/2027"
+  ],
+  "text": "Station Square Pharmacy\n879 Third St\n(555) 0168\nRx 4355385\nRUPERT ALDANA\nTAKE 6 TABLETS ONCE A\nWEEK, EVERY SUNDAY\nMETHOTRAX 2.5 MG TABLET\nQty 30\nRefills 4\nDiscard after 03/24/2027\nRound white tablet\nDr. Shah\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nNEVER TAKE THIS DAILY\nAVOID ALCOHOL\nCALL IF YOU GET A FEVER"
+ },
+ {
+  "id": "can-148",
+  "whole": true,
+  "words": 61,
+  "read": 57,
+  "said": 56,
+  "doubted": 7,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 13,
+  "numbersLost": [
+   "896",
+   "555"
+  ],
+  "missed": [
+   "896 Lake St  (555) 0115"
+  ],
+  "text": "Kingsley Drug Store\n0115\nRx 4792588\nVIOLET SAMUELSON\nTAKE 2 TABLETS AT 7 AM\nAND 1 TABLET AT 2 PM\nFUROSELIX 20 MG TABLET\nQty 60 Refills 4 Discard after 04/21/2027\nRound white tablet\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nDr. Moreau\nWEIGH YOURSELF DAILY\nEAT A BANANA EACH\nDAY\nSTAND UP SLOWLY"
+ },
+ {
+  "id": "can-149",
+  "whole": true,
+  "words": 59,
+  "read": 52,
+  "said": 52,
+  "doubted": 2,
+  "wrong": 1,
+  "wrongWords": [
+   "287Cobb"
+  ],
+  "wrongUnmarked": [],
+  "numbers": 12,
+  "numbersLost": [
+   "287",
+   "555",
+   "0195"
+  ],
+  "missed": [
+   "Parkside Apothecary",
+   "287 Cobb St  (555) 0195"
+  ],
+  "text": "287Cobb\nRx 5557666\nBERNARD OYELARAN\nTAKE 2 CAPSULES NOW, THEN\n1 CAPSULE AN HOUR LATER\nCOLCHIDINE 0.6 MG CAPSULE\nQty 90 Refills 4 Discard after 09/23/2027\nRound white tablet\nDr. Tanaka\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nSTOP IF YOU VOMIT\nNO MORE THAN 3 A\nDAY\nAVOID GRAPEFRUIT"
+ },
+ {
+  "id": "can-150",
+  "whole": true,
+  "words": 59,
+  "read": 59,
+  "said": 59,
+  "doubted": 2,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 11,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Granite Falls Pharmacy\n259 Alder St (555) 0190\nRx 7427238\nHARRIET DUNMORE\nTAKE 1 TABLET EACH WEEK\nON WEDNESDAY MORNING\nALENDROMAX 70 MG TABLET\nQty 30 Refills 2 Discard after 10/22/2027\nRound white tablet\nDr. Okafor\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nSIT UP FOR 30 MINUTES\nSWALLOW WHOLE\nDRINK A FULL GLASS OF\nWATER"
+ },
+ {
+  "id": "can-151",
+  "whole": true,
+  "words": 58,
+  "read": 58,
+  "said": 58,
+  "doubted": 2,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 11,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Beacon Hill Drug\n896 Bay St (555) 0126\nRx 7523785\nTHEODORE QUILL\nTAKE 1 CAPSULE 3 TIMES\nA DAY FOR NERVE PAIN\nGABAPENTOL 300 MG CAPSULE\nQty 60 Refills 2 Discard after 10/01/2027\nRound white tablet\nDr. Lindqvist\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nDO NOT STOP\nSUDDENLY\nMAY CAUSE\nDIZZINESS\nASK BEFORE DRIVING"
+ },
+ {
+  "id": "can-152",
+  "whole": true,
+  "words": 54,
+  "read": 54,
+  "said": 54,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 10,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Fairmount Pharmacy\n336 Summit St (555) 0142\nRx 3305521\nLUCILLE HARGROVE\nTAKE 1 TABLET BY MOUTH\nEVERY EVENING\nPROVASTAT 40 MG TABLET\nQty 90 Refills 4 Discard after 04/01/2027\nRound white tablet\nDr. Brandt\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nAVOID GRAPEFRUIT\nREPORT MUSCLE PAIN\nDO NOT TAKE IF\nPREGNANT"
+ },
+ {
+  "id": "can-153",
+  "whole": true,
+  "words": 58,
+  "read": 54,
+  "said": 56,
+  "doubted": 2,
+  "wrong": 2,
+  "wrongWords": [
+   "YO",
+   "ALCOH("
+  ],
+  "wrongUnmarked": [
+   "YO",
+   "ALCOH("
+  ],
+  "numbers": 11,
+  "numbersLost": [],
+  "missed": [
+   "MAY MAKE YOU SLEEPY",
+   "AVOID ALCOHOL",
+   "DO NOT CLIMB LADDERS"
+  ],
+  "text": "Canal Street Drugs\n472 Third St (555) 0115\nRx 2864162\nDESMOND WHITFIELD\nTAKE 1 TABLET EVERY 8\nHOURS IF YOU ARE DIZZY\nANTIVERTIN 12.5 MG TABLET\nQty 30 Refills 1 Discard after 06/22/2027\nRound white tablet\nDr. Shah\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nMAY MAKE YO\nAVOID ALCOH(\nDO NOT CLIMB"
+ },
+ {
+  "id": "can-154",
+  "whole": true,
+  "words": 58,
+  "read": 58,
+  "said": 58,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 12,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Willow Creek Rx\n523 Lake St (555) 0191\nRx 7441627\nANTOINETTE GRIER\nTAKE 1 TABLET 60 MINUTES\nBEFORE BREAKFAST\nLEVOTHYREX 88 MCG TABLET\nQty 60 Refills 4 Discard after 11/16/2027\nRound white tablet\nDr. Moreau\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nTAKE WITH WATER ONLY\nNO CALCIUM FOR 4 HOURS\nDO NOT SWITCH BRANDS"
+ },
+ {
+  "id": "can-155",
+  "whole": true,
+  "words": 58,
+  "read": 58,
+  "said": 58,
+  "doubted": 0,
+  "wrong": 0,
+  "wrongWords": [],
+  "wrongUnmarked": [],
+  "numbers": 10,
+  "numbersLost": [],
+  "missed": [],
+  "text": "Station Square Pharmacy\n960 Cobb St (555) 0151\nRx 4851558\nRUPERT ALDANA\nTAKE 6 TABLETS ONCE A\nWEEK, EVERY SUNDAY\nMETHOTRAX 2.5 MG TABLET\nQty 90 Refills 3 Discard after 10/16/2027\nRound white tablet\nDr. Tanaka\nFilled 12/02/2026\nStore at room\ntemperature.\nQuestions? Ask\nyour pharmacist.\nNEVER TAKE THIS\nDAILY\nAVOID ALCOHOL\nCALL IF YOU GET A\nFEVER"
+ }
+]

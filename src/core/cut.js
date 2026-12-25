@@ -57,10 +57,13 @@ export function meet(strip, join, full, a, b, most = 40) {
  * guessed, the label starts where the paper starts. Returns null for a can, whose label goes all the way round.
  */
 export function sheet(strip, a, full) {
-  const { cols, rows, sum, weight, scale } = strip, px = (r, c) => { const i = r * cols + c, k = weight[i]; return k > 1e-6 ? [sum[i * 3] / k, sum[i * 3 + 1] / k, sum[i * 3 + 2] / k] : null; };
-  const amber = ([r, g, b]) => r - b > 55 && b < r * 0.62 && g < r * 0.86 && g > r * 0.2, pale = ([r, g, b]) => Math.min(r, g, b) > 105 && Math.max(r, g, b) - Math.min(r, g, b) < 55;
+  const { cols, rows, sum, weight, scale } = strip, raw = (r, c) => { const i = r * cols + c, k = weight[i]; return k > 1e-6 ? [sum[i * 3] / k, sum[i * 3 + 1] / k, sum[i * 3 + 2] / k] : null; };
+  // Lamps are yellow and cameras differ. The brightest quarter of the strip is taken for paper, and all colours are measured against it.
+  const all = []; for (let r = Math.round(rows * 0.2); r < rows * 0.8; r += 6) for (let i = 0; i < full; i += 6) { const v = raw(r, a + i); if (v) all.push(v); } if (!all.length) return null; const light = (v) => v[0] + v[1] + v[2], bright = all.sort((p, q) => light(q) - light(p)).slice(0, Math.ceil(all.length / 4)), usual = [0, 1, 2].map((k) => bright.map((v) => v[k]).sort((p, q) => p - q)[bright.length >> 1]), most = Math.max(...usual), up = Math.max(1, Math.min(2.5, 235 / most)), gain = usual.map((v) => up * Math.min(1.7, most / Math.max(1, v)));
+  const px = (r, c) => { const v = raw(r, c); return v && v.map((q, k) => Math.min(255, q * gain[k])); };
+  const amber = ([r, g, b]) => r - b > 55 && b < r * 0.62 && g < r * 0.8 && g > r * (r > 170 ? 0.32 : 0.2), pale = ([r, g, b]) => Math.min(r, g, b) > 105 && Math.max(r, g, b) - Math.min(r, g, b) < 55;
   const share = (of, test, near) => { let n = 0, m = 0; for (const q of of) { const v = near(q); if (v) { m++; if (test(v)) n++; } } return m ? n / m : 0; }, list = (from, to, step) => { const o = []; for (let i = from; i < to; i += step) o.push(i); return o; };
-  const mid = list(Math.round(rows * 0.25), Math.round(rows * 0.75), 4), bare = new Uint8Array(full); for (let i = 0; i < full; i++) bare[i] = share(mid, amber, (r) => px(r, a + i)) > 0.7 ? 1 : 0;
+  const mid = list(Math.round(rows * 0.25), Math.round(rows * 0.75), 4), bare = new Uint8Array(full); for (let i = 0; i < full; i++) bare[i] = share(mid, amber, (r) => px(r, a + i)) > 0.7 && share(mid, pale, (r) => px(r, a + i)) < 0.06 ? 1 : 0; // yellow, orange and red stickers come close to the colour of the plastic, but there is paper between them
   let best = 0, end = 0, run = 0, miss = 0; for (let i = 0; i < full * 2; i++) { if (bare[i % full]) { run += miss + 1; miss = 0; if (run > best && run <= full) { best = run; end = i % full; } } else if (++miss > scale * 0.03) { run = 0; miss = 0; } }
   if (best < scale * 0.12 || best > full * 0.45) return null; const from = a + ((end + 1) % full), wide = full - best, on = list(0, wide, 6).map((i) => { const c = from + i; return c >= a + full ? c - full : c; });
   if (share(on, (v) => v > 0.4, (c) => share(mid, pale, (r) => px(r, c)) || 0.001) < 0.4) return null; // the rest has to look like paper
