@@ -7,9 +7,9 @@ export function table() {
 ${row("The best single still of each film", sum(photo, "photo"))}
 ${row("12 stills all the way round, read one by one", sum(photo, "album"))}
 ${row("**One turn, laid flat by Ferris**", sum(turn, "read"))}
-${row("One turn, print at half the size", sum(small, "read"), sum(small, "words"))}
 
-Ferris spoke ${n(sum(turn, "said"))} words from these labels and marked ${sum(turn, "doubted")} of them as unsure. ${wrong} were wrong: ${wrong - loose} of those were marked, ${loose} were not.`;
+Ferris spoke ${n(sum(turn, "said"))} words from these labels and marked ${sum(turn, "doubted")} of them as unsure. ${wrong} were wrong: ${wrong - loose} of those were marked, ${loose} ${loose === 1 ? "was" : "were"} not.
+On ${small.length} earlier bottles with print half that size, which I had also used for tuning, it read ${n(sum(small, "read"))} of ${n(sum(small, "words"))} words (${((100 * sum(small, "read")) / sum(small, "words")).toFixed(1)}%).`;
 }
 const mark = /(<!-- numbers -->\n)[\s\S]*?(\n<!-- \/numbers -->)/; export const inReadme = () => mark.exec(readFileSync(at("README.md"), "utf8").replace(/\r\n/g, "\n"))?.[0];
 if (process.argv[1]?.endsWith("numbers.mjs")) { const t = table(); console.log(t); if (process.argv.includes("--write")) { const s = readFileSync(at("README.md"), "utf8").replace(/\r\n/g, "\n"); if (!mark.test(s)) throw new Error("the README has no place for the numbers"); writeFileSync(at("README.md"), s.replace(mark, (_, a, b) => a + t + b)); } }

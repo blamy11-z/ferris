@@ -55,7 +55,8 @@ RX4 = [
  ("Main and Fifth Drug", "ARNOLD PEMBERTON", "NUVEXTRIN 1,000 MCG TABLET", ["DISSOLVE 1 TABLET UNDER", "THE TONGUE EACH DAY"], ["DO NOT SWALLOW WHOLE", "KEEP TIGHTLY CLOSED", "STORE BELOW 77 DEGREES"]),
 ]
 FACES4 = [("calibri.ttf", "calibrib.ttf"), ("GOTHIC.TTF", "GOTHICB.TTF"), ("trebuc.ttf", "trebucbd.ttf"), ("bahnschrift.ttf", "bahnschrift.ttf"), ("verdana.ttf", "verdanab.ttf"), ("arial.ttf", "arialbd.ttf")]
-# Bottles from 84 on: other texts and typefaces again, for the numbers in the README. Nothing was changed after they were read.
+# Bottles 84-107, the third set that was meant to be the test: 1,361 of 1,389 words. In one typeface the 1 is a bare stroke, and
+# "TAKE 1 TABLET" came out as "TAKE TABLET" without a warning. That was mended, so this set does not count either.
 RX5 = [
  ("Westbrook Pharmacy", "HAZEL DRUMMOND", "TAMBRIOL 12 MG TABLET", ["TAKE 1 TABLET BY MOUTH", "EVERY 12 HOURS"], ["AVOID COLD MEDICINES", "MAY CAUSE DRY MOUTH", "DO NOT CHEW"]),
  ("Five Points Drugs", "CLARENCE HOLT", "ZEMORAN 300 MG CAPSULE", ["TAKE 1 CAPSULE THREE", "TIMES A DAY WITH MILK"], ["DO NOT LIE DOWN AFTER USE", "CALL IF YOU GET A RASH", "KEEP DRY"]),
@@ -67,8 +68,20 @@ RX5 = [
  ("Tenth Street Pharmacy", "WENDELL ARCHER", "PRAMOSET 1.25 MG TABLET", ["TAKE 3 TABLETS AT ONCE", "ON THE FIRST OF THE MONTH"], ["SIT UP FOR 30 MINUTES", "PLAIN WATER ONLY", "NOT FOR DAILY USE"]),
 ]
 FACES5 = [("FRABK.TTF", "FRADM.TTF"), ("LSANS.TTF", "LSANSD.TTF"), ("georgia.ttf", "georgiab.ttf"), ("ebrima.ttf", "ebrimabd.ttf"), ("GIL_____.TTF", "GILB____.TTF"), ("arial.ttf", "arialbd.ttf")]
+# Bottles from 108 on: other texts and typefaces again, for the numbers in the README. Nothing was changed after they were read.
+RX6 = [
+ ("Lakeview Pharmacy", "IRENE CASTELLANO", "DORVASTIN 80 MG TABLET", ["TAKE 1 TABLET EVERY", "NIGHT AT 9 PM"], ["CALL IF MUSCLES ACHE", "NO GRAPEFRUIT", "KEEP IN THIS BOTTLE"]),
+ ("Prairie Street Rx", "GILBERT NAKAMURA", "TEMAZOLE 7.5 MG CAPSULE", ["TAKE 1 OR 2 CAPSULES", "30 MINUTES BEFORE BED"], ["DO NOT DRIVE", "DO NOT MIX WITH ALCOHOL", "MAY BE HABIT FORMING"]),
+ ("Old Mill Drugs", "ESTHER VALENTINE", "GLUCARIDE 850 MG TABLET", ["TAKE 1 TABLET WITH", "BREAKFAST AND 1 WITH DINNER"], ["CHECK BLOOD SUGAR DAILY", "DO NOT SKIP MEALS", "TAKE WITH FOOD"]),
+ ("Union Square Pharmacy", "STANLEY BIRCH", "NITROVAL 0.4 MG TABLET", ["PUT 1 TABLET UNDER THE", "TONGUE FOR CHEST PAIN"], ["CALL 911 AFTER 3 TABLETS", "DO NOT SWALLOW", "KEEP IN GLASS BOTTLE"]),
+ ("Cedar Point Drug", "RAMONA ESPINOZA", "MYCOFLEX 250 MG CAPSULE", ["TAKE 4 CAPSULES ON THE", "FIRST DAY, THEN 1 DAILY"], ["FINISH ALL OF THIS", "AVOID ANTACIDS", "MAY UPSET STOMACH"]),
+ ("Broad Avenue Rx", "HERBERT LINDEN", "DIGOVAR 125 MCG TABLET", ["TAKE 1/2 TABLET EVERY", "OTHER MORNING"], ["CHECK PULSE FIRST", "CALL IF VISION TURNS YELLOW", "DO NOT CHANGE THE DOSE"]),
+ ("Hollis Family Drug", "PRISCILLA WAINWRIGHT", "SERTAPINE 25 MG TABLET", ["TAKE 3 TABLETS DAILY", "FOR 10 DAYS, THEN 2 DAILY"], ["MAY TAKE 4 WEEKS TO WORK", "DO NOT STOP SUDDENLY", "USE CAUTION IN HEAT"]),
+ ("Ninth and Vine Pharmacy", "ORVILLE STEADMAN", "ROPIDINE 1.5 MG TABLET", ["TAKE 2 TABLETS AT 8 AM", "AND 2 TABLETS AT 8 PM"], ["MAY CAUSE SUDDEN SLEEP", "STAND UP SLOWLY", "TAKE AT THE SAME TIME"]),
+]
+FACES6 = [("arial.ttf", "arialbd.ttf"), ("framd.ttf", "framd.ttf"), ("LeelawUI.ttf", "LeelaUIb.ttf"), ("malgun.ttf", "malgunbd.ttf"), ("BOOKOS.TTF", "BOOKOSB.TTF"), ("gadugi.ttf", "gadugib.ttf")]
 def real(i):
-    rng = np.random.default_rng(1700 + i); k = (i >= 60) + (i >= 84); shop, who, drug, sig, warn = (RX3, RX4, RX5)[k][i % 8]; reg, bold = (FACES3, FACES4, FACES5)[k][(i // 2) % 6]; gap = [22, 36, 48][i % 3]; pt = S / 54.0; w, h = round(math.radians(360 - gap) * S), 800; im = Image.new("RGB", (w, h), (250, 250, 248)); d = ImageDraw.Draw(im)
+    rng = np.random.default_rng(1700 + i); k = (i >= 60) + (i >= 84) + (i >= 108); shop, who, drug, sig, warn = (RX3, RX4, RX5, RX6)[k][i % 8]; reg, bold = (FACES3, FACES4, FACES5, FACES6)[k][(i // 2) % 6]; gap = [22, 36, 48][i % 3]; pt = S / 54.0; w, h = round(math.radians(360 - gap) * S), 800; im = Image.new("RGB", (w, h), (250, 250, 248)); d = ImageDraw.Draw(im)
     f = lambda p, b=0: ImageFont.truetype(F + (bold if b else reg), round(p * pt)); ink = (18, 18, 22); col = [(20, 84, 140), (150, 30, 40), (20, 100, 80)][i % 3]; printed = []; x, y = 40, 26
     def row(t, p, b=0, fill=ink, step=1.24, wide=None, at=None):
         nonlocal y

@@ -1,4 +1,4 @@
-import test from "node:test"; import assert from "node:assert/strict"; import { cutLabel, meet, sheet } from "../src/core/cut.js"; import { clean, flatten, groups, panels, read, text, unread, unrule } from "../src/core/read.js"; import { share } from "../src/core/share.js";
+import test from "node:test"; import assert from "node:assert/strict"; import { cutLabel, meet, sheet } from "../src/core/cut.js"; import { clean, flatten, groups, panels, read, text, unread, unrule, words } from "../src/core/read.js"; import { share } from "../src/core/share.js";
 const W = (text, x, y, h = 24, line = 0) => ({ text, conf: 96, line, x0: x, x1: x + text.length * h * 0.5, y0: y, y1: y + h, sure: true });
 const row = (t, x, y, h, line) => { let at = x; return t.split(" ").map((s) => { const w = W(s, at, y, h, line); at = w.x1 + h * 0.3; return w; }); };
 const one = (...ws) => panels(ws, 900)[0].lines[0].words;
@@ -75,4 +75,17 @@ test("a second line that the reader dropped is found again, and read", async () 
 test("pieces of one row are said from left to right, whatever stands beside them", () => {
   const L = (line, t, x0, y0, y1) => t.split(" ").map((s, i) => ({ text: s, conf: 95, line, x0: x0 + i * 75, x1: x0 + i * 75 + 60, y0, y1, sure: true })), list = [...L(1, "TAKE ONE TABLET BY MOUTH EVERY MORNING WITH FOOD", 30, 395, 430), ...L(2, "DO NOT TAKE", 1130, 446, 470), ...L(3, "Discard after 06/04/2027", 480, 453.5, 480.6), ...L(4, "Qty 90 Refills 1", 30, 454.5, 482.4)];
   assert.equal(panels(list, 1500, 310)[0].lines.map((l) => l.words[0].text).join(" "), "TAKE Qty Discard"); assert.equal(panels(list, 1500, 310).length, 2);
+});
+test("the number of tablets never goes missing without a word", async () => {
+  const box = (text, x0, x1, y0 = 10, y1 = 40, confidence = 95) => ({ text, confidence, bbox: { x0, y0, x1, y1 } }), read1 = (...ws) => words({ blocks: [{ paragraphs: [{ lines: [{ words: ws }] }] }] }, { x0: 0, y0: 0, by: 1 });
+  // A 1 without serifs is a bare stroke. The reader calls it a bar or a capital I.
+  for (const t of ["|", "I", "l", "!"]) { const w = read1(box("TAKE", 0, 90), box(t, 105, 109), box("TABLET", 125, 250)); assert.deepEqual(w.map((q) => q.text), ["TAKE", "1", "TABLET"], t); assert.ok(w[1].conf < 60); }
+  assert.deepEqual(read1(box("|", 0, 4), box("DO", 20, 60), box("NOT", 75, 140)).map((q) => q.text), ["DO", "NOT"], "the edge of a sticker in front of a line is not a number");
+  // The box of "Refills" drawn over the 4 that follows it.
+  assert.deepEqual(read1(box("Refills", 0, 110), box("4", 99, 112)).map((q) => q.text), ["Refills", "4"]);
+  // Print with a digit that the reader leaves out of every page, and names only when it sees it alone; and one that it cannot name at all.
+  const width = 640, height = 160, data = new Uint8ClampedArray(width * height * 4).fill(255), put = (x0, x1) => { for (let y = 50; y < 80; y++) for (let x = x0; x < x1; x++) data.fill(0, (y * width + x) * 4, (y * width + x) * 4 + 3); }; for (let i = 0; i < 4; i++) put(40 + i * 24, 58 + i * 24); put(150, 168); for (let i = 0; i < 6; i++) put(190 + i * 24, 208 + i * 24);
+  const see = (digit) => async (p, one) => { const at = (text, x0, x1) => ({ text, confidence: 95, bbox: { x0: (x0 - p.x0) * p.by, y0: (50 - p.y0) * p.by, x1: (x1 - p.x0) * p.by, y1: (80 - p.y0) * p.by } }), ws = one === "letter" ? (digit ? [at(digit, 150, 168)] : []) : [at("TAKE", 40, 130), at("TABLET", 190, 328)]; return { blocks: [{ paragraphs: [{ lines: [{ words: ws }] }] }] }; };
+  const said = async (digit) => (await read({ data, width, height, paper: 330 }, see(digit))).panels.flatMap((p) => p.lines.flatMap((l) => l.words)).map((w) => w.text + (w.sure ? "" : "?")).join(" ");
+  assert.equal(await said("2"), "TAKE 2? TABLET"); assert.equal(await said(""), "TAKE? TABLET?");
 });

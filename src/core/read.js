@@ -86,9 +86,15 @@ function stretch(a, W, H, n, down) {
   return out;
 }
 
+/** How the reader should look at a picture: a single letter, one block of print, or a whole page (Tesseract's page segmentation modes). */
+export const mode = (one) => (one === "letter" ? "10" : one ? "6" : "3");
+// A bare upright stroke after a word is a 1. In some typefaces the reader takes it for a bar or a capital I, and "take tablet" must never come out of "take 1 tablet". It is always marked.
+const stroke = (w, i, row) => { const e = row[i - 1], h = w.y1 - w.y0; return /^[|!Il\]\[]$/.test(w.text) && e && letters(e.text) > 1 && w.x0 - e.x1 < h * 1.2 && h > (e.y1 - e.y0) * 0.55 ? { ...w, text: "1", conf: Math.min(w.conf, 55) } : w; };
+// The reader can draw the box of a word over the digit that follows it, and the digit would then pass for the same print read twice. One reading never sees one place twice, so the word ends where the digit starts.
+const part = (w, i, row) => { const n = row[i + 1]; return n && n.x0 < w.x1 && n.x0 > (w.x0 + w.x1) / 2 ? { ...w, x1: n.x0 - 1 } : w; };
 /** Tesseract's answer -> plain words with boxes in label pixels. The same print found twice counts once. */
 export function words(data, at) {
-  const all = (data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines)).flatMap((l, line) => l.words.map((w) => ({ text: w.text.trim(), conf: w.confidence, line, x0: at.x0 + w.bbox.x0 / at.by, y0: at.y0 + w.bbox.y0 / at.by, x1: at.x0 + w.bbox.x1 / at.by, y1: at.y0 + w.bbox.y1 / at.by }))).filter((w) => letters(w.text) && letters(w.text) >= w.text.length * 0.5);
+  const all = (data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines)).flatMap((l, line) => l.words.map((w) => ({ text: w.text.trim(), conf: w.confidence, line, x0: at.x0 + w.bbox.x0 / at.by, y0: at.y0 + w.bbox.y0 / at.by, x1: at.x0 + w.bbox.x1 / at.by, y1: at.y0 + w.bbox.y1 / at.by })).map(stroke).map(part)).filter((w) => letters(w.text) && letters(w.text) >= w.text.length * 0.5);
   return all.filter((w, i) => !all.some((o, j) => j !== i && over(o, w) > 0.55 && (o.conf > w.conf || (o.conf === w.conf && j < i))));
 }
 
@@ -131,7 +137,7 @@ export function panels(list, width, paper = false) {
   for (let i = 0; i < lines.length; i++) for (let j = 0; j < lines.length; j++) { const l = lines[i], m = lines[j]; if (i === j || !l || !m) continue; const h = Math.min(l.h, m.h), gap = m.x0 - l.x1; if (Math.max(l.h, m.h) > h * 1.4 || Math.abs((l.y0 + l.y1 - m.y0 - m.y1) / 2) > h * 0.35 || gap < -h * 0.2 || gap > h * 0.8) continue; for (const w of m.words) add(l, w); l.words.sort((a, b) => a.x0 - b.x0); lines.splice(j, 1); i = -1; break; }
   for (const l of lines) l.words = tidy(l.words, l.h);
   // Bars, drawings and dirt read as short, doubtful scraps; a line made only of those is not print.
-  const print = lines.filter((l) => { const n = l.words.reduce((s, w) => s + letters(w.text), 0), c = l.words.reduce((s, w) => s + w.conf * letters(w.text), 0) / n; return c >= 55 && (n >= 3 || (c >= 88 && l.words.length > 1)); });
+  const print = lines.filter((l) => { const n = l.words.reduce((s, w) => s + letters(w.text), 0), c = l.words.reduce((s, w) => s + w.conf * letters(w.text), 0) / n; return c >= 55 && (n >= 3 || l.words.some((w) => w.kept) || (c >= 88 && l.words.length > 1)); });
   print.sort((a, b) => a.y0 - b.y0); const rows = []; for (const l of print) { // pieces of one row go from left to right, even if one of them stands a pixel higher
     const off = (e) => Math.min(...e.map((m) => Math.abs((l.y0 + l.y1 - m.y0 - m.y1) / 2) / Math.min(l.h, m.h))), near = rows.filter((e) => off(e) < 0.35 && !e.some((m) => Math.min(l.x1, m.x1) > Math.max(l.x0, m.x0) + 3)).sort((e, f) => off(e) - off(f))[0]; if (near) near.push(l); else rows.push([l]); }
   const out = []; for (const l of rows.flatMap((q) => q.sort((a, b) => a.x0 - b.x0))) {
@@ -158,8 +164,8 @@ export function check(second, first) {
   return out;
 }
 
-/** Rows of letters on the flat label that no word in `found` covers: at least three shapes of one height, side by side. */
-export function unread({ g, W, H }, found) {
+/** Rows of letters on the flat label that no word in `found` covers: at least three shapes of one height, side by side. With `few` the ones and twos: a digit that was dropped. */
+export function unread({ g, W, H }, found, few = false) {
   const seen = new Uint8Array(W * H), parts = [];
   for (let i = 0; i < seen.length; i++) {
     if (seen[i] || g[i] >= 128) continue; const b = { x0: W, y0: H, x1: 0, y1: 0 }; for (const k of shape(g, W, H, i, 128, seen)) { const x = k % W, y = (k / W) | 0; if (x < b.x0) b.x0 = x; if (x >= b.x1) b.x1 = x + 1; if (y < b.y0) b.y0 = y; if (y >= b.y1) b.y1 = y + 1; }
@@ -170,7 +176,7 @@ export function unread({ g, W, H }, found) {
     const h = p.y1 - p.y0, r = rows.find((q) => { const least = Math.min(h, q.h), most = Math.max(h, q.h); return most < least * 1.8 && Math.min(p.y1, q.last.y1) - Math.max(p.y0, q.last.y0) > least * 0.5 && p.x0 - q.x1 < least; });
     if (r) { r.n++; r.last = p; r.x1 = Math.max(r.x1, p.x1); r.y0 = Math.min(r.y0, p.y0); r.y1 = Math.max(r.y1, p.y1); r.h = Math.max(r.h, h); } else rows.push({ ...p, h, n: 1, last: p });
   }
-  return rows.filter((q) => q.n >= 3 && q.x1 - q.x0 > q.h * 1.5);
+  return rows.filter((q) => (few ? q.n < 3 : q.n >= 3 && q.x1 - q.x0 > q.h * 1.5));
 }
 /** Words that may have lost a letter: at the ends of a label that was not turned all the way round, and on a join that does not fit well.
  * When the join fits fairly well, a long word that was read clearly is safe; a number never is, because a doubled or lost digit still looks like a number. */
@@ -182,11 +188,18 @@ export async function read(label, see) {
   const better = (w) => plain.every((o) => over(o, w) <= 0.3 || w.conf > o.conf + 20), extra = words(colours, third).filter(better).map((w) => ({ ...w, line: `f${w.line}`, sure: false, flat: true })), first = [...plain.filter((o) => !extra.some((w) => over(o, w) > 0.3)), ...extra], rough = panels(first, label.width, label.paper);
   const looked = await Promise.all(rough.map(async (p) => {
     const h = middle(p.lines.flatMap((l) => l.words.map(() => l.h))), pad = h * 0.7, box = { x0: p.x0 - pad, y0: p.y0 - pad, x1: p.x1 + pad, y1: p.y1 + pad }, inside = first.filter((w) => p.lines.some((l) => l.words.some((q) => over(q, w) > 0.5)));
-    return check(await look(Math.max(0.5, Math.min(4, 38 / h)), box, true, inside.filter((w) => w.flat).length * 2 > inside.length ? even : page), inside).map((w) => ({ ...w, line: w.line == null ? null : `p-${p.x0 | 0}-${p.y0 | 0}-${w.line}` }));
+    return check(await look(Math.max(0.5, Math.min(4, 38 / h)), box, true, label.paper || inside.filter((w) => w.flat).length * 2 > inside.length ? even : page), inside).map((w) => ({ ...w, line: w.line == null ? null : `p-${p.x0 | 0}-${p.y0 | 0}-${w.line}` }));
   })); const done = looked.flat();
   const key = new Map(); for (const w of done) if (w.line != null) { const k = w.line.split("-").slice(1).join("-"); if (!key.has(k)) key.set(k, key.size); w.line = key.get(k); }
   const once = done.filter((w, i) => !done.some((o, j) => j !== i && over(o, w) > 0.55 && (o.conf > w.conf || (o.conf === w.conf && j < i))));
   const lost = unread(even, once).sort((a, b) => b.n - a.n).slice(0, 12); (await Promise.all(lost.map((q) => look(Math.max(0.5, Math.min(4, 38 / q.h)), { x0: q.x0 - q.h * 0.35, y0: q.y0 - q.h * 0.35, x1: q.x1 + q.h * 0.35, y1: q.y1 + q.h * 0.35 }, true, even)))).forEach((list, i) => { for (const w of check(list.filter((w) => w.conf >= 70), [])) if (!once.some((o) => over(o, w) > 0.3)) once.push({ ...w, line: `u${i}-${w.line}` }); });
+  // A digit on its own is dropped most easily, and it is the dose. Whatever stands in a row with words and was not read is looked at alone.
+  const tall = (w) => w.y1 - w.y0, row = (q, w) => Math.abs((q.y0 + q.y1 - w.y0 - w.y1) / 2) < tall(w) * 0.3 && q.h > tall(w) * 0.5 && q.h < tall(w) * 1.3, single = unread(even, once, true).map((q) => ({ q, left: once.find((w) => row(q, w) && q.x0 > w.x1 - 3 && q.x0 - w.x1 < q.h * 1.3), right: once.find((w) => row(q, w) && w.x0 > q.x1 - 3 && w.x0 - q.x1 < q.h * 0.9),
+    above: label.paper && once.find((w) => q.h > tall(w) * 0.7 && q.h < tall(w) * 1.3 && q.y0 - w.y1 > 0 && q.y0 - w.y1 < q.h * 1.6 && Math.abs(q.x0 - w.x0) < q.h * 0.5) })).filter((c) => c.left || ((c.right || c.above) && c.q.x1 - c.q.x0 > c.q.h * 0.3)).slice(0, 12); // "under 50" can have its number alone on the next line
+  (await Promise.all(single.map(({ q }) => look(Math.max(0.5, Math.min(4, 38 / q.h)), { x0: q.x0 - q.h * 0.3, y0: q.y0 - q.h * 0.3, x1: q.x1 + q.h * 0.3, y1: q.y1 + q.h * 0.3 }, "letter", even)))).forEach((list, i) => {
+    const { q, left, right, above } = single[i], best = list.sort((a, b) => b.conf - a.conf)[0], said = best?.conf >= 40 && letters(best.text) <= 3 ? best.text : q.n === 1 && q.x1 - q.x0 < q.h * 0.4 ? "1" : null;
+    if (said) once.push({ text: /^[Il|!]$/.test(said) ? "1" : said, conf: 60, sure: false, line: null, kept: true, x0: q.x0, y0: q.y0, x1: q.x1, y1: q.y1 }); else for (const w of left || right ? [left, right] : [above]) if (w) w.sure = false;
+  });
   const all = panels(once, label.width, label.paper), every = all.flatMap((p) => p.lines.flatMap((l) => l.words)); for (const w of every) if (edge(w)) w.sure = false;
   return { panels: all, words: every.length, doubted: every.filter((w) => !w.sure).length };
 }
