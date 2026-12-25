@@ -10,6 +10,8 @@ their medication labels, even though 80% used an optical aid.
 
 ## Try it
 
+[Watch the two-minute demo](https://youtu.be/hiUBp_IRzjQ), or do it yourself:
+
 Open **[ferris-label.pages.dev](https://ferris-label.pages.dev/)**, press **Scan a bottle**, then **Try the sample bottle**. No camera is
 needed. The sample is a drawn film of an invented prescription. I drew several and kept one that reads without a doubt, so it is not part
 of the test below. With a real bottle: stand it upright, fill about half the picture with it and turn it slowly in one place.
