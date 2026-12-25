@@ -3,7 +3,7 @@
 People with low vision often cannot read a pharmacy label, and the label goes around the bottle, so one photo is not enough.
 Ferris takes one slow turn in front of a camera and gives the whole label back, flat, large and spoken.
 
-**1. Hear it (1 min).** Open the site with the sound on, press *Scan a bottle*, then *Try the sample bottle*. There is no sign-in. The
+**1. Hear it (1 min).** Open [ferris-label.pages.dev](https://ferris-label.pages.dev/) with the sound on, press *Scan a bottle*, then *Try the sample bottle*. There is no sign-in. The
 strip grows while the bottle turns, then the words appear and are read aloud. You should hear "take 2 tablets by mouth twice
 daily with food" before the pharmacy's address, although the address is printed first.
 
@@ -17,7 +17,7 @@ after 45 it stops and tells you what to do. It should never make up a label.
 **4. Try your own (1 min).** Anything round with a paper label works: a spice jar, a vitamin bottle. Turn it slowly in one place. The words Ferris
 doubts are marked and shown next to a cut-out of that line, so you can decide.
 
-**5. Check the numbers (1 min).** `node eval/numbers.mjs` adds up the saved answers for 24 test bottles that Ferris first met after its last change, and `npm test` fails
+**5. Check the numbers (1 min).** `node eval/numbers.mjs` adds up the saved answers for 24 test bottles that Ferris first met after the last change to how it reads a full turn, and `npm test` fails
 if the README, the page or this file says anything else. No key and no network are needed for either.
 
 ## Where it falls short

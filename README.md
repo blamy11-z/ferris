@@ -2,7 +2,7 @@
 
 Turn a pill bottle once in front of a camera. Ferris lays the whole label out flat, in large print, and reads it aloud.
 
-A pharmacy label goes around the bottle, so no single photo shows all of it, and the warnings are printed smallest. In a
+A pharmacy label goes around the bottle, so no single photo shows all of it, and the warnings get some of the smallest print. In a
 [study of 156 people aged 65 and over with low vision](https://pmc.ncbi.nlm.nih.gov/articles/PMC3404330/), 97% had difficulty reading
 their medication labels, even though 80% used an optical aid.
 
@@ -10,8 +10,9 @@ their medication labels, even though 80% used an optical aid.
 
 ## Try it
 
-Open the site, press **Scan a bottle**, then **Try the sample bottle**. No camera is needed. The sample is a drawn film of an
-invented prescription. With a real bottle: stand it upright, fill about half the picture with it and turn it slowly in one place.
+Open **[ferris-label.pages.dev](https://ferris-label.pages.dev/)**, press **Scan a bottle**, then **Try the sample bottle**. No camera is
+needed. The sample is a drawn film of an invented prescription. I drew several and kept one that reads without a doubt, so it is not part
+of the test below. With a real bottle: stand it upright, fill about half the picture with it and turn it slowly in one place.
 
 Everything runs in the browser. No picture, word or number leaves the device, and there is no account and no server. On a computer,
 reading your own bottle aloud downloads a voice of about 120 MB once, from this same site. A phone uses its own voice.
@@ -55,15 +56,15 @@ Steps 1 to 6 and all of the logic around the reader were written for this projec
 | **One turn, laid flat by Ferris** | 1,393 of 1,404 | 99.2% |
 
 Ferris spoke 1,400 words from these labels and marked 28 of them as unsure. 6 were wrong: 5 of those were marked, 1 was not. Of the 270 numbers, 5 came out wrong or not at all.
-On 24 earlier bottles with print half that size, which I had also used for tuning, it read 1,428 of 1,572 words (90.8%).
+On 24 earlier bottles with print half that size, which I had also used for tuning, it read 1,426 of 1,572 words (90.7%).
 <!-- /numbers -->
 
 The films are drawn by `eval/make_vials.py`, with shake, glare, noise and an unknown distance to the camera, and print in the
 [average sizes measured on 85 real pharmacy labels](https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/412983).
 The stills come from the same films and go through the same text reader, so a sharper photo could do better than they do here.
-For the last row every film was given to the finished page in Chrome, the way a person would do it (`eval/page.mjs`).
+For the last row, and for the small print, every film was given to the finished page in Chrome, the way a person would do it (`eval/page.mjs`).
 
-Ferris first met the 8 labels in this table after its last change, 3 films of each. Five sets of 24 before them were meant to be this
+Ferris first met the 8 labels in this table after the last change to how it reads a full turn, 3 films of each. Five sets of 24 before them were meant to be this
 test. I fixed what each set showed me, so none of the five counts any more:
 
 - The third came out at 1,368 of 1,389 words, and where the typeface draws a 1 as a plain stroke, "take 1 tablet" was read as
@@ -80,8 +81,8 @@ set on the page kept no text, so its 1,379 is still the older count.
 
 **Ferris has not been measured on bottles from a real pharmacy yet, or by people with low vision.**
 
-Some films were not mine. I tried 11 from YouTube, ten drink cans and one jar of capsules: 10 labels came out whole, and Ferris
-said that part of the last one was missing (`results/youtube.json` has the video ids). These films also showed me several faults, which I fixed,
+Some films were not mine. I tried 11 from YouTube, ten of drink cans and an animated one of a jar of capsules. 10 labels came out whole. On
+one can Ferris said that part of the label was missing (`results/youtube.json` has the video ids). These films also showed me several faults, which I fixed,
 so they are a check and not a blind test. Nobody has typed out what is printed on those cans, so there is no score for the words.
 
 `node eval/numbers.mjs` adds the table up again from `results/`. The raw answer for every bottle is in there.
@@ -91,8 +92,8 @@ when a line comes out in two pieces and one of them has a mistake, the right wor
 ## What it cannot do
 
 - Clear glass with the print on the inside. It failed on all 14 museum films I tried, from the
-  [ReVILE](https://doi.org/10.5281/zenodo.3727644) collection, because the far side shows through and moves the other way
-  (`results/museum.json`).
+  [ReVILE](https://doi.org/10.5281/zenodo.3727644) collection, because the far side shows through and moves the other way.
+  Each time the page said "I could not follow the label" (`results/museum.json`).
 - Boxes, tubes, blister packs and handwriting.
 - Languages other than English.
 - Medical advice. It is not a medical device, it has not been tested on patients, and it can misread. Check every number

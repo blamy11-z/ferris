@@ -1,4 +1,4 @@
-import { readLabel, wake } from "./reader.js"; import { groups } from "../core/read.js"; import { turns } from "../core/spoken.js"; import { canSpeak, hush, onVoice, speak, voiceState, wakeVoice } from "./voice.js"; import { FLAT, GOT, NO, NOTURN, PART, SEEK, TORN, TROUBLE, UNSURE, WORDS, YES } from "./phrases.js";
+import { readLabel, wake } from "./reader.js"; import { groups } from "../core/read.js"; import { turns } from "../core/spoken.js"; import { canSpeak, hush, onVoice, speak, voiceState, wakeVoice } from "./voice.js"; import { APART, FLAT, GOT, NO, NOTURN, PART, SEEK, TORN, TROUBLE, UNSURE, WORDS, YES } from "./phrases.js";
 const $ = (id) => document.getElementById(id), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), small = () => matchMedia("(pointer: coarse)").matches || (navigator.deviceMemory ?? 8) < 4;
 
 /** The scanner: camera, a video file or the sample bottle in; a flat label, large words and a voice out. */
@@ -68,7 +68,9 @@ export function scanner() {
     const runs = []; for (const w of [...list].sort((a, b) => found.indexOf(a) - found.indexOf(b))) { const r = runs.at(-1); if (r && r.row === w.row && found.indexOf(w) === r.last + 1) Object.assign(r, { x1: Math.max(r.x1, w.x1), y0: Math.min(r.y0, w.y0), y1: Math.max(r.y1, w.y1), last: r.last + 1 }); else runs.push({ row: w.row, x0: w.x0, x1: w.x1, y0: w.y0, y1: w.y1, last: found.indexOf(w) }); }
     // lines of one phrase that stand under each other share a frame
     const boxes = []; for (const r of runs) { const b = boxes.at(-1), tall = r.y1 - r.y0; if (b && r.y0 > b.y0 && r.y0 - b.y1 < tall * 0.9 && Math.min(b.x1, r.x1) - Math.max(b.x0, r.x0) > 0.5 * Math.min(b.x1 - b.x0, r.x1 - r.x0)) { b.x0 = Math.min(b.x0, r.x0); b.x1 = Math.max(b.x1, r.x1); b.y1 = Math.max(b.y1, r.y1); } else boxes.push({ ...r }); }
-    for (const w of boxes) { const m = document.createElement("i"); m.className = "mark"; m.style.cssText = `left:${(w.x0 - 6) * k}px;top:${(w.y0 - 1) * k}px;width:${(w.x1 - w.x0 + 12) * k}px;height:${(w.y1 - w.y0 + 2) * k}px`; $("paper").append(m); }
+    for (const w of boxes) { // the frame keeps off the lines above and below
+      const m = document.createElement("i"), mid = (w.y0 + w.y1) / 2, near = found.filter((q) => !list.includes(q) && q.x1 > w.x0 - 6 && q.x0 < w.x1 + 6), over = Math.max(-99, ...near.filter((q) => (q.y0 + q.y1) / 2 < w.y0).map((q) => q.y1)), under = Math.min(1e6, ...near.filter((q) => (q.y0 + q.y1) / 2 > w.y1).map((q) => q.y0));
+      const top = Math.min(Math.max((w.y0 - 1) * k, over * k + 4), (w.y0 * 0.7 + mid * 0.3) * k), end = Math.max(Math.min((w.y1 + 1) * k, under * k - 4), (w.y1 * 0.7 + mid * 0.3) * k); m.className = "mark"; m.style.cssText = `left:${(w.x0 - 6) * k}px;top:${top}px;width:${(w.x1 - w.x0 + 12) * k}px;height:${end - top}px`; $("paper").append(m); }
     const x = list[0].x0 * k; if (x < sheet.scrollLeft + 20 || list[0].x1 * k > sheet.scrollLeft + sheet.clientWidth - 20) sheet.scrollTo({ left: Math.max(0, x - sheet.clientWidth * 0.3), behavior: "smooth" });
   }
   // Lines that belong together are said in one breath, and its words light up on the label while they are said.
@@ -84,13 +86,19 @@ export function scanner() {
   let slow = 0; const heard = () => { clearTimeout(slow); if ($("answer").dataset.wait) { $("answer").textContent = ""; $("answer").dataset.wait = ""; } };
   const wait = () => { if (!$("aloud").dataset.on || document.querySelector(".words .now")) return; const v = voiceState(), t = v.loading && v.part < 1 ? `Downloading the voice, ${Math.floor(v.part * 10) * 10}%. You can read the words below.` : "Getting the voice ready. You can read the words below."; $("answer").dataset.wait = "1"; if ($("answer").textContent !== t) $("answer").textContent = t; }; onVoice(wait);
   const bare = (t) => t.toLowerCase().replace(/[^a-z0-9.]+/g, "").replace(/\.$/, "");
+  // The words one after another. An initial may stand between them, so "dr pruitt" finds "Dr. R. Pruitt".
+  function search(list, want) {
+    const hits = new Set(); for (let i = 0; i < list.length; i++) { const run = []; for (let j = i; j < list.length && run.length < want.length; j++) { if (bare(list[j].text).startsWith(want[run.length])) run.push(list[j]); else if (!run.length || !/^[A-Z]\.?$/.test(list[j].text)) break; } if (run.length === want.length) run.forEach((w) => hits.add(w)); }
+    return hits;
+  }
   // The answer is the whole warning, in the order it would be read: how to take the medicine first, the address last.
   function find(e) {
     e.preventDefault(); if (!found) return; quiet(); const q = $("find").value.trim(), want = q.split(/\s+/).map(bare).filter(Boolean), answer = $("answer"); if (!want.length) { answer.textContent = "Type a word first, for example aspirin."; $("find").focus(); return; }
-    const hits = new Set(); for (let i = 0; i <= found.length - want.length; i++) if (want.every((t, j) => bare(found[i + j].text).startsWith(t))) for (let j = 0; j < want.length; j++) hits.add(found[i + j]);
-    const rows = turns(found).filter((r) => r.list.some((w) => hits.has(w))), printed = (r) => r.list.map((w) => (w.sure ? w.text : `${w.text} (not sure)`)).join(" "), miss = found.some((w) => !w.sure) ? UNSURE : NO;
-    answer.replaceChildren(); const line = (t) => { const p = document.createElement("p"); p.textContent = t; answer.append(p); }; if (rows.length) { line(`Yes, “${q}” is on this label.`); rows.forEach((r) => line(printed(r))); } else line(miss.replace("it", `“${q}”`));
-    into(answer);    mark([...hits]); if (!$("guide").checked) return; wakeVoice(); hush(); speak(rows.length ? YES : miss); rows.slice(0, 5).forEach((r) => speak(r.text));
+    const hits = search(found, want), all = turns(found); let apart = false;
+    if (!hits.size && want.length > 1) for (const r of all) { const near = want.map((t) => r.list.find((w) => bare(w.text).startsWith(t))); if (near.every(Boolean)) { apart = true; near.forEach((w) => hits.add(w)); } }
+    const rows = all.filter((r) => r.list.some((w) => hits.has(w))), printed = (r) => r.list.map((w) => (w.sure ? w.text : `${w.text} (not sure)`)).join(" "), miss = found.some((w) => !w.sure) ? UNSURE : NO;
+    answer.replaceChildren(); const line = (t) => { const p = document.createElement("p"); p.textContent = t; answer.append(p); }; if (rows.length) { line(apart ? APART : `Yes, “${q}” is on this label.`); rows.forEach((r) => line(printed(r))); } else line(miss.replace("it", `“${q}”`));
+    into(answer);    mark([...hits]); if (!$("guide").checked) return; wakeVoice(); hush(); speak(apart ? APART : rows.length ? YES : miss); rows.slice(0, 5).forEach((r) => speak(r.text));
   }
 
   addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (stage.dataset.now === "filming") $("stop").click(); else if ($("aloud").dataset.on) quiet(); else hush(); });

@@ -7,7 +7,7 @@ test("the films of glass vials failed as often as the README, the page and JUDGE
   assert.ok(file("README.md").includes(`failed on all ${all.length} museum films`)); assert.ok(file("index.html").includes(`On ${all.length} museum films of glass jars it failed every time`)); assert.ok(file("JUDGES.md").includes(`failed on ${failed} of ${all.length} museum films`));
 });
 test("the films from YouTube came out as the README and the page say", () => {
-  const all = rows("youtube.json"), whole = all.filter((r) => r.whole).length, part = all.length - whole; assert.ok(file("README.md").includes(`I tried ${all.length} from YouTube`)); assert.ok(file("README.md").includes(`${whole} labels came out whole, and Ferris said that part of the ${part === 1 ? "last one" : `other ${part}`} was missing`));
+  const all = rows("youtube.json"), whole = all.filter((r) => r.whole).length, part = all.length - whole; assert.ok(file("README.md").includes(`I tried ${all.length} from YouTube`)); assert.ok(file("README.md").includes(`${whole} labels came out whole. On ${part === 1 ? "one can" : `the other ${part}`} Ferris said that part of the label was missing`));
   assert.ok(tests().replace(/\s+/g, " ").includes(`I also tried ${all.length} films from YouTube`));
 });
 test("the README says how the sets before this one came out", () => {
