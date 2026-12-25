@@ -12,7 +12,7 @@ side of the bottle, so no picture of the front shows it.
 
 **3. Break it (1 min).** Start the sample again and press *Stop here* halfway. Ferris should say that this is only part of the label, and mark
 the words that are cut off at the edges. Or press *Use my camera* and turn nothing: after 12 seconds it says it sees no bottle turning, and
-after 45 it stops and tells you what to do. It should never make up a label.
+after about 45 it stops and tells you what to do. If something else moves in the picture, that can take longer. It should never make up a label.
 
 **4. Try your own (1 min).** Anything round with a paper label works: a spice jar, a vitamin bottle. Turn it slowly in one place. The words Ferris
 doubts are marked and shown next to a cut-out of that line, so you can decide.

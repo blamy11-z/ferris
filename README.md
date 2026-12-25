@@ -83,8 +83,8 @@ set on the page kept no text, so its 1,379 is still the older count.
 
 After the sixth set I changed one thing in how the page takes pictures from a film. When the browser is late with a picture of the film, the page now waits for the new one and no longer
 takes the last one twice. The numbers above are from before that change. I then gave the same 24 films to
-the changed page as a check, and every count came out the same. The other changes since then are in the search, the sample and what you see when you
-stop early. The code that unrolls and reads a label (`src/core`) has not changed.
+the changed page as a check, and every count came out the same. Everything else that changed since then is on the page around it: the search, the
+sample, the messages, the drawings and what you see when you stop early. The code that unrolls and reads a label (`src/core`) has not changed.
 
 Some films were not mine. I tried 11 from YouTube, ten of drink cans and an animated one of a jar of capsules. 10 labels came out whole. On
 one can Ferris said that part of the label was missing (`results/youtube.json` has the video ids). These films also showed me several faults, which I fixed,
