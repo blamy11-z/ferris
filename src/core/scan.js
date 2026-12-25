@@ -49,6 +49,7 @@ export function only(img, mask) { const o = new Float32Array(img); for (let i = 
 /** Steps between pictures from their times in milliseconds: 1 is the usual fifteenth of a second. Without times every step is 1. */
 export const steps = (times, n) => Array.from({ length: n }, (_, i) => (times && i ? Math.max(0.2, Math.min(24, (times[i] - times[i - 1]) / STEP)) : 1));
 export const STEP = 1000 / 15;
+const SPARE = 0.16;
 const usual = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
 
 /** Whole recorded turn -> flat label. `frames` are RGBA pictures; `times`, if known, is when each was taken. */
@@ -82,6 +83,7 @@ export function scan(frames, W, H, opts = {}) {
   // The hand drifts up or down during the turn. The label must meet itself at the same height, so the drift is spread out evenly.
   if (loop.score >= 0.5) poses = poses.map((p) => ({ ...p, lift: p.lift + (loop.lift * p.angle) / loop.turn }));
   const G = scaled(g, by), angles = poses.map((p) => p.angle), span = Math.max(...angles) - Math.min(...angles);
-  const strip = new Strip(G, W, H, { turns: (2 * span) / (2 * Math.PI) + 0.4 }); poses.forEach((p, i) => strip.paint(frames[i], p.angle, p.lift, p.roll, p.held ? 1 : FAINT));
+  // Where the movement ends is not where the label ends: a short name on top moves little. So more is painted, and cutLabel finds the edge.
+  const more = (G.bottom - G.top) * SPARE, strip = new Strip({ ...G, top: G.top - more, bottom: G.bottom + more }, W, H, { turns: (2 * span) / (2 * Math.PI) + 0.4 }); strip.top = Math.round((more / (G.bottom - G.top + 2 * more)) * strip.rows); strip.bottom = strip.rows - 1 - strip.top; poses.forEach((p, i) => strip.paint(frames[i], p.angle, p.lift, p.roll, p.held ? 1 : FAINT));
   return { g: G, guess: scaled(guess, by), poses, loop, strip, spanDeg: (span * 180) / Math.PI, turnDeg: (loop.turn * 180) / Math.PI, held: poses.filter((p) => p.held).length / poses.length };
 }

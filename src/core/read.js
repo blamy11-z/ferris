@@ -3,6 +3,7 @@
 // First look: the whole strip, large and small, only to find out where the panels are. The reader (Tesseract) likes to
 // run a line on across two panels, and such a line says something the label does not say.
 // Second look: every panel on its own, at the size its print is read best.
+// Third look: rows of letters that no word has covered. The reader can drop the second line of a warning without a trace.
 // A word that both looks agree on is trusted. Where they differ, the word is marked and a person is asked to check it.
 
 /** Grey, without rules and bar codes, at full contrast. */
@@ -15,12 +16,29 @@ export function clean({ data, width: W, height: H }) {
 /** The same label with the colour of the paper taken away, so that white on red and black on yellow both turn into black on
  *  white. The reader takes a coloured sticker for a picture and skips it, and the stickers carry the warnings. */
 export function flatten({ data, width: W, height: H }) {
-  const C = 4, w = Math.ceil(W / C), h = Math.ceil(H / C), g = new Float32Array(W * H), low = new Float32Array(w * h), n = new Float32Array(w * h), tone = new Float32Array(w * h), R = 6, bins = new Uint16Array(64);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, v = data[i * 4] * 0.299 + data[i * 4 + 1] * 0.587 + data[i * 4 + 2] * 0.114, k = ((y / C) | 0) * w + ((x / C) | 0); g[i] = v; low[k] += v; n[k]++; } for (let k = 0; k < low.length; k++) low[k] /= n[k];
-  // The middle tone of the neighbourhood is the paper: print never covers half of it. The edge of a sticker stays sharp.
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { bins.fill(0); let all = 0; for (let q = Math.max(0, y - R); q <= Math.min(h - 1, y + R); q++) for (let p = Math.max(0, x - R); p <= Math.min(w - 1, x + R); p++) { bins[Math.min(63, low[q * w + p] / 4) | 0]++; all++; } let b = 0, s = bins[0]; while (s * 2 < all) s += bins[++b]; tone[y * w + x] = b * 4 + 2; }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const t = tone[((y / C) | 0) * w + ((x / C) | 0)], d = Math.abs(g[y * W + x] - t) - 8; g[y * W + x] = 255 - Math.max(0, Math.min(255, (d * 255) / Math.max(70, Math.max(t, 255 - t) * 0.75))); }
-  return { g: unrule(g, W, H), W, H };
+  const g = new Float32Array(W * H); for (let i = 0; i < g.length; i++) g[i] = data[i * 4] * 0.299 + data[i * 4 + 1] * 0.587 + data[i * 4 + 2] * 0.114; const tone = paper(g, W, H, 4, 6);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) g[y * W + x] = Math.max(0, Math.abs(g[y * W + x] - tone(x, y)) - 8);
+  // Small grey print is as much print as large black print: the strongest ink nearby counts as black. Below 60 it is dirt and stays faint.
+  const most = darkest(g, W, H, 8, 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) g[y * W + x] = 255 - Math.min(255, (g[y * W + x] * 255) / Math.max(60, most(x, y) * 0.8));
+  return { g: trim(unrule(g, W, H), W, H, tone, 4), W, H };
+}
+/** Wipes what is left of the edges of stickers: dark shapes that lie along the line where the colour of the paper changes. Beside a letter they read as quote marks. */
+function trim(g, W, H, tone, C) {
+  const w = Math.ceil(W / C), h = Math.ceil(H / C), band = new Uint8Array(w * h), seen = new Uint8Array(W * H), B = 3, at = (x, y) => tone(x * C, y * C);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if ((x + 1 < w && Math.abs(at(x, y) - at(x + 1, y)) > 24) || (y + 1 < h && Math.abs(at(x, y) - at(x, y + 1)) > 24)) for (let q = Math.max(0, y - B); q <= Math.min(h - 1, y + B); q++) for (let p = Math.max(0, x - B); p <= Math.min(w - 1, x + B); p++) band[q * w + p] = 1;
+  const inside = (k) => band[(((k / W) | 0) / C | 0) * w + (((k % W) / C) | 0)];
+  for (let i = 0; i < g.length; i++) if (!seen[i] && g[i] < 170 && inside(i)) { const part = shape(g, W, H, i, 170, seen); if (part.filter(inside).length > part.length * 0.75) for (const k of part) g[k] = 255; }
+  return g;
+}
+/** One dark shape: every point darker than `than` that hangs together with point `i`. */
+function shape(g, W, H, i, than, seen) {
+  const part = [i]; seen[i] = 1; for (let a = 0; a < part.length; a++) { const x = part[a] % W, y = (part[a] / W) | 0; for (let q = Math.max(0, y - 1); q <= Math.min(H - 1, y + 1); q++) for (let p = Math.max(0, x - 1); p <= Math.min(W - 1, x + 1); p++) { const n = q * W + p; if (!seen[n] && g[n] < than) { seen[n] = 1; part.push(n); } } } return part;
+}
+/** The strongest ink within R squares of C x C pixels around every spot. */
+function darkest(g, W, H, C, R) {
+  const w = Math.ceil(W / C), h = Math.ceil(H / C), top = new Float32Array(w * h), row = new Float32Array(w * h), out = new Float32Array(w * h); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = ((y / C) | 0) * w + ((x / C) | 0); if (g[y * W + x] > top[k]) top[k] = g[y * W + x]; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let p = Math.max(0, x - R); p <= Math.min(w - 1, x + R); p++) row[y * w + x] = Math.max(row[y * w + x], top[y * w + p]); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let q = Math.max(0, y - 1); q <= Math.min(h - 1, y + 1); q++) out[y * w + x] = Math.max(out[y * w + x], row[q * w + x]);
+  return (x, y) => out[((y / C) | 0) * w + ((x / C) | 0)];
 }
 /** A piece of the clean label, resized: what the reader gets. Same code in the browser and in the tests. */
 export function piece({ g, W, H }, by, box = { x0: 0, y0: 0, x1: W, y1: H }) {
@@ -28,24 +46,34 @@ export function piece({ g, W, H }, by, box = { x0: 0, y0: 0, x1: W, y1: H }) {
   const w = Math.max(8, Math.round(cw * by)), h = Math.max(8, Math.round(ch * by)), full = stretch(stretch(part, cw, ch, w, false), w, ch, h, true), data = new Uint8ClampedArray(w * h * 4); for (let i = 0; i < w * h; i++) { data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = full[i]; data[i * 4 + 3] = 255; }
   return { data, width: w, height: h, x0, y0, by };
 }
-/** The tone of the paper behind every spot of the label. */
-function level(g, W, H) {
-  const B = 32, bw = Math.ceil(W / B), bh = Math.ceil(H / B), ground = new Float32Array(bw * bh);
-  for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) { const v = []; for (let y = j * B; y < Math.min(H, (j + 1) * B); y += 3) for (let x = i * B; x < Math.min(W, (i + 1) * B); x += 3) v.push(g[y * W + x]); ground[j * bw + i] = middle(v); }
-  // A block that is mostly print has the print's own tone in the middle; its neighbours know better.
-  const calm = ground.map((_, k) => { const i = k % bw, j = (k / bw) | 0, v = []; for (let q = -1; q <= 1; q++) for (let p = -2; p <= 2; p++) if (i + p >= 0 && i + p < bw && j + q >= 0 && j + q < bh) v.push(ground[(j + q) * bw + i + p]); return middle(v); });
-  return (x, y) => calm[((y / B) | 0) * bw + ((x / B) | 0)];
+/** The tone of the paper behind every spot of the label: the one tone seen most often around it, on a map with one point for C x C pixels. A middle value will not do,
+ * because large bold print covers half of the paper and the middle is then a grey that is printed nowhere. Single pixels are
+ * counted and not averages, for the same reason. The edge of a sticker stays sharp. */
+function paper(g, W, H, C, R) {
+  const w = Math.ceil(W / C), h = Math.ceil(H / C), tone = new Float32Array(w * h), N = 64, bins = new Int32Array(N + 2), bin = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) bin[y * w + x] = 1 + Math.max(0, Math.min(N - 1, (g[Math.min(H - 1, y * C + (C >> 1)) * W + Math.min(W - 1, x * C + (C >> 1))] / 4) | 0));
+  for (let y = 0; y < h; y++) {
+    const y0 = Math.max(0, y - R), y1 = Math.min(h - 1, y + R), column = (x, by) => { if (x >= 0 && x < w) for (let q = y0; q <= y1; q++) bins[bin[q * w + x]] += by; }; bins.fill(0); for (let x = 0; x < R; x++) column(x, 1);
+    for (let x = 0; x < w; x++) { column(x + R, 1); column(x - R - 1, -1); let most = -1, at = 1; for (let b = 1; b <= N; b++) { const s = bins[b - 1] + 2 * bins[b] + bins[b + 1]; if (s > most) { most = s; at = b; } } tone[y * w + x] = at * 4 - 2; }
+  }
+  // An island of another colour that is smaller than any sticker is the inside of a thick letter: it takes the colour of what lies around it.
+  const area = new Int32Array(w * h).fill(-1), around = (k) => [k % w ? k - 1 : -1, (k + 1) % w ? k + 1 : -1, k - w, k + w].filter((n) => n >= 0 && n < w * h); let edge = [];
+  for (let i = 0; i < area.length; i++) if (area[i] < 0) { const part = [i]; area[i] = 0; for (let a = 0; a < part.length; a++) for (const n of around(part[a])) if (area[n] < 0 && Math.abs(tone[n] - tone[part[a]]) <= 24) { area[n] = 0; part.push(n); } if (part.length * C * C >= 3600) { for (const k of part) area[k] = 1; edge = edge.concat(part.filter((k) => around(k).some((n) => area[n] !== 1))); } }
+  for (let a = 0; a < edge.length; a++) for (const n of around(edge[a])) if (area[n] === 0) { area[n] = 1; tone[n] = tone[edge[a]]; edge.push(n); }
+  return (x, y) => tone[((y / C) | 0) * w + ((x / C) | 0)];
 }
 const marks = (g, W, H, base) => { const ink = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) ink[y * W + x] = Math.abs(g[y * W + x] - base(x, y)) > 45 ? 1 : 0; return ink; };
 /** Paints over long straight strokes: boxes, underlines and bar codes. The reader takes a boxed warning for a picture and skips it. */
 export function unrule(g, W, H, long = 62) {
-  const base = level(g, W, H), ink = marks(g, W, H, base), hit = new Uint8Array(W * H);
+  const base = paper(g, W, H, 4, 10), ink = marks(g, W, H, base), hit = new Float32Array(W * H).fill(-1);
   // The strip can lean a little, so a stroke may step one pixel aside as it goes.
-  // Small blurred letters run together into a line as well. But a rule is equally thick all the way, a word is not.
-  const even = (o, from, to) => { const t = []; for (let x = from; x < to; x += 2) { let n = 0; for (let y = o; y >= 0 && o - y < 40 && ink[y * W + x]; y--) n++; for (let y = o + 1; y < H && y - o < 40 && ink[y * W + x]; y++) n++; t.push(n); } const m = middle(t), d = Math.max(2, m * 0.2); return t.filter((n) => Math.abs(n - m) <= d).length > t.length * 0.8; };
-  const trace = (len, step, side) => { for (let o = 0; o < side.n; o++) { let from = -1; for (let k = 0; k <= len; k++) { const i = o * side.by + k * step, on = k < len && (ink[i] || (o > 0 && ink[i - side.by]) || (o < side.n - 1 && ink[i + side.by])) && (ink[i] || from >= 0); if (on && from < 0) from = k; if (!on && from >= 0) { if (k - from >= long && (step !== 1 || even(o, from, k))) for (let q = from; q < k; q++) hit[o * side.by + q * step] = 1; from = -1; } } } };
+  // Small blurred letters run together into a line as well. But a rule is equally thick and equally dark all the way, a word is not.
+  const even = (o, from, to) => { const v = []; for (let x = from + 3; x < to - 3; x++) v.push(g[o * W + x]); const tone = middle(v), off = Math.max(10, Math.abs(tone - base((from + to) >> 1, o)) * 0.25); if (v.filter((q) => Math.abs(q - tone) <= off).length < v.length * 0.8) return false; const t = []; for (let x = from; x < to; x += 2) { let n = 0; for (let y = o; y >= 0 && o - y < 40 && ink[y * W + x]; y--) n++; for (let y = o + 1; y < H && y - o < 40 && ink[y * W + x]; y++) n++; t.push(n); } const m = middle(t), d = Math.max(2, m * 0.2); return t.filter((n) => Math.abs(n - m) <= d).length > t.length * 0.8; };
+  // What is painted over takes the tone of the paper past the nearer end of the stroke: inside a bar code black is the commonest tone.
+  const past = (o, k, from, to, len, step, side) => { const a = from - 12, b = to + 11, near = k - from < to - k ? a : b, end = near >= 0 && near < len ? near : near === a && b < len ? b : near === b && a >= 0 ? a : k, i = o * side.by + end * step; return base(i % W, (i / W) | 0); };
+  const trace = (len, step, side) => { for (let o = 0; o < side.n; o++) { let from = -1; for (let k = 0; k <= len; k++) { const i = o * side.by + k * step, on = k < len && (ink[i] || (o > 0 && ink[i - side.by]) || (o < side.n - 1 && ink[i + side.by])) && (ink[i] || from >= 0); if (on && from < 0) from = k; if (!on && from >= 0) { if (k - from >= long && (step !== 1 || even(o, from, k))) for (let q = from; q < k; q++) hit[o * side.by + q * step] = past(o, q, from, k, len, step, side); from = -1; } } } };
   trace(W, 1, { n: H, by: W }); trace(H, W, { n: W, by: 1 });
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (hit[y * W + x]) for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) { const X = x + p, Y = y + q; if (X >= 0 && Y >= 0 && X < W && Y < H) g[Y * W + X] = base(X, Y); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (hit[y * W + x] >= 0) for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) { const X = x + p, Y = y + q; if (X >= 0 && Y >= 0 && X < W && Y < H) g[Y * W + X] = hit[y * W + x]; }
   return g;
 }
 /** One-way resize with a cubic kernel, widened when shrinking so that thin strokes do not vanish. */
@@ -104,8 +132,10 @@ export function panels(list, width, paper = false) {
   for (const l of lines) l.words = tidy(l.words, l.h);
   // Bars, drawings and dirt read as short, doubtful scraps; a line made only of those is not print.
   const print = lines.filter((l) => { const n = l.words.reduce((s, w) => s + letters(w.text), 0), c = l.words.reduce((s, w) => s + w.conf * letters(w.text), 0) / n; return c >= 55 && (n >= 3 || (c >= 88 && l.words.length > 1)); });
-  const out = []; for (const l of print.sort((a, b) => a.y0 - b.y0)) {
-    let home = null; for (const p of out) { const e = p.lines.at(-1), x = Math.min(l.x1, p.x1) - Math.max(l.x0, p.x0), gap = l.y0 - e.y1, size = Math.max(l.h, e.h); if (x > Math.min(l.x1 - l.x0, p.x1 - p.x0) * 0.4 && gap < size * 2.6 && gap > -size * 0.6 && (!home || x > home.x)) home = { p, x }; }
+  print.sort((a, b) => a.y0 - b.y0); const rows = []; for (const l of print) { // pieces of one row go from left to right, even if one of them stands a pixel higher
+    const off = (e) => Math.min(...e.map((m) => Math.abs((l.y0 + l.y1 - m.y0 - m.y1) / 2) / Math.min(l.h, m.h))), near = rows.filter((e) => off(e) < 0.35 && !e.some((m) => Math.min(l.x1, m.x1) > Math.max(l.x0, m.x0) + 3)).sort((e, f) => off(e) - off(f))[0]; if (near) near.push(l); else rows.push([l]); }
+  const out = []; for (const l of rows.flatMap((q) => q.sort((a, b) => a.x0 - b.x0))) {
+    let home = null; for (const p of out) { const e = p.lines.at(-1), x = Math.min(l.x1, p.x1) - Math.max(l.x0, p.x0), gap = l.y0 - e.y1, size = Math.max(l.h, e.h); if (x > Math.min(l.x1 - l.x0, p.x1 - p.x0) * 0.4 && gap < size * 2.6 && (gap > -size * 0.6 || (l.x0 >= e.x1 && Math.abs(l.y0 + l.y1 - e.y0 - e.y1) < size * 0.7)) && (!home || x > home.x)) home = { p, x }; }
     if (home) { const p = home.p; p.lines.push(l); p.x0 = Math.min(p.x0, l.x0); p.x1 = Math.max(p.x1, l.x1); p.y1 = Math.max(p.y1, l.y1); } else out.push({ lines: [l], x0: l.x0, x1: l.x1, y0: l.y0, y1: l.y1 });
   }
   if (!out.length) return [];
@@ -128,8 +158,23 @@ export function check(second, first) {
   return out;
 }
 
-/** Words that may have lost a letter: at the ends of a label that was not turned all the way round, and on a join that does not fit well. */
-export const cuts = ({ width, whole = true, join }) => (w) => { const room = (w.y1 - w.y0) * 0.6; return (!whole && (w.x0 < room || w.x1 > width - room)) || (!!join && join.like < 0.93 && w.x0 < join.x + 3 && w.x1 > join.x - 3); };
+/** Rows of letters on the flat label that no word in `found` covers: at least three shapes of one height, side by side. */
+export function unread({ g, W, H }, found) {
+  const seen = new Uint8Array(W * H), parts = [];
+  for (let i = 0; i < seen.length; i++) {
+    if (seen[i] || g[i] >= 128) continue; const b = { x0: W, y0: H, x1: 0, y1: 0 }; for (const k of shape(g, W, H, i, 128, seen)) { const x = k % W, y = (k / W) | 0; if (x < b.x0) b.x0 = x; if (x >= b.x1) b.x1 = x + 1; if (y < b.y0) b.y0 = y; if (y >= b.y1) b.y1 = y + 1; }
+    const w = b.x1 - b.x0, h = b.y1 - b.y0; if (h < 10 || h > H * 0.3 || w < 2 || w > h * 5) continue;
+    const x = (b.x0 + b.x1) / 2, y = (b.y0 + b.y1) / 2; if (!found.some((f) => x > f.x0 - 3 && x < f.x1 + 3 && y > f.y0 - 3 && y < f.y1 + 3 && f.y1 - f.y0 < h * 4)) parts.push(b);
+  }
+  const rows = []; for (const p of parts.sort((a, b) => a.x0 - b.x0)) {
+    const h = p.y1 - p.y0, r = rows.find((q) => { const least = Math.min(h, q.h), most = Math.max(h, q.h); return most < least * 1.8 && Math.min(p.y1, q.last.y1) - Math.max(p.y0, q.last.y0) > least * 0.5 && p.x0 - q.x1 < least; });
+    if (r) { r.n++; r.last = p; r.x1 = Math.max(r.x1, p.x1); r.y0 = Math.min(r.y0, p.y0); r.y1 = Math.max(r.y1, p.y1); r.h = Math.max(r.h, h); } else rows.push({ ...p, h, n: 1, last: p });
+  }
+  return rows.filter((q) => q.n >= 3 && q.x1 - q.x0 > q.h * 1.5);
+}
+/** Words that may have lost a letter: at the ends of a label that was not turned all the way round, and on a join that does not fit well.
+ * When the join fits fairly well, a long word that was read clearly is safe; a number never is, because a doubled or lost digit still looks like a number. */
+export const cuts = ({ width, whole = true, join }) => (w) => { const room = (w.y1 - w.y0) * 0.6; return (!whole && (w.x0 < room || w.x1 > width - room)) || (!!join && join.like < 0.93 && w.x0 < join.x + 3 && w.x1 > join.x - 3 && (join.like < 0.8 || digit(w.text) || letters(w.text) < 4 || w.conf < 90)); };
 /** `see(picture, one)` hands a picture to the reader; `one` says it holds a single block of print. */
 export async function read(label, see) {
   const edge = cuts(label);
@@ -140,7 +185,9 @@ export async function read(label, see) {
     return check(await look(Math.max(0.5, Math.min(4, 38 / h)), box, true, inside.filter((w) => w.flat).length * 2 > inside.length ? even : page), inside).map((w) => ({ ...w, line: w.line == null ? null : `p-${p.x0 | 0}-${p.y0 | 0}-${w.line}` }));
   })); const done = looked.flat();
   const key = new Map(); for (const w of done) if (w.line != null) { const k = w.line.split("-").slice(1).join("-"); if (!key.has(k)) key.set(k, key.size); w.line = key.get(k); }
-  const once = done.filter((w, i) => !done.some((o, j) => j !== i && over(o, w) > 0.55 && (o.conf > w.conf || (o.conf === w.conf && j < i)))), all = panels(once, label.width, label.paper), every = all.flatMap((p) => p.lines.flatMap((l) => l.words)); for (const w of every) if (edge(w)) w.sure = false;
+  const once = done.filter((w, i) => !done.some((o, j) => j !== i && over(o, w) > 0.55 && (o.conf > w.conf || (o.conf === w.conf && j < i))));
+  const lost = unread(even, once).sort((a, b) => b.n - a.n).slice(0, 12); (await Promise.all(lost.map((q) => look(Math.max(0.5, Math.min(4, 38 / q.h)), { x0: q.x0 - q.h * 0.35, y0: q.y0 - q.h * 0.35, x1: q.x1 + q.h * 0.35, y1: q.y1 + q.h * 0.35 }, true, even)))).forEach((list, i) => { for (const w of check(list.filter((w) => w.conf >= 70), [])) if (!once.some((o) => over(o, w) > 0.3)) once.push({ ...w, line: `u${i}-${w.line}` }); });
+  const all = panels(once, label.width, label.paper), every = all.flatMap((p) => p.lines.flatMap((l) => l.words)); for (const w of every) if (edge(w)) w.sure = false;
   return { panels: all, words: every.length, doubted: every.filter((w) => !w.sure).length };
 }
 /** Lines that belong together: the same size and close under each other. A warning on two lines is one warning, and must never be said by half. */

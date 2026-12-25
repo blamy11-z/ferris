@@ -111,5 +111,5 @@ footer { display: flex; flex-wrap: wrap; gap: 8px var(--s5); padding-block: var(
   .close .wrap { align-self: start; padding-top: var(--s7); } .close { min-height: 840px; } .close h2 { font-size: 16vw; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before { transition: none !important; animation: none !important; } .how { height: auto; } .hold { position: relative; height: auto; min-height: 0; padding-bottom: 700px; } #turning { top: auto; height: 680px; } .js .tell [data-beat] { position: static; opacity: 1; visibility: visible; } .js .tell [data-beat] + [data-beat] { margin-top: var(--s4); } }
-@media (prefers-reduced-motion: reduce) and (max-width: 760px) { .count { position: static; margin-top: var(--s4); text-align: left; } }
+@media (prefers-reduced-motion: reduce) and (max-width: 760px) { .count { display: none; } .hold { padding-bottom: 430px; } }
 html:not(.js) :is(#turning, .count, .start .btn, .tick) { display: none; } html:not(.js) .how { height: auto; } html:not(.js) .hold { position: relative; height: auto; min-height: 0; }
