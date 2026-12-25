@@ -103,7 +103,7 @@ RX8 = [
  ("Harvest Moon Apothecary", "AMBROSE KILGORE", "CARBAMEX 200 MG TABLET", ["TAKE 2 TABLETS AT 9 AM", "AND 3 TABLETS AT 9 PM"], ["NO GRAPEFRUIT JUICE", "MAY BLUR YOUR VISION", "KEEP DRY"]),
  ("Lincoln Park Drug", "GENEVA TRUITT", "NITROFUREX 100 MG CAPSULE", ["TAKE 1 CAPSULE EVERY 12", "HOURS UNTIL ALL ARE GONE"], ["TAKE WITH FOOD", "MAY TURN URINE BROWN", "AVOID ANTACIDS"]),
 ]
-FACES8 = [("arial.ttf", "arialbd.ttf"), ("TCM_____.TTF", "TCB_____.TTF"), ("ROCK.TTF", "ROCKB.TTF"), ("yugothr.ttc", "yugothb.ttc"), ("LTYPE.TTF", "LTYPEB.TTF"), ("BKANT.TTF", "ANTQUAB.TTF")]
+FACES8 = [("arial.ttf", "arialbd.ttf"), ("TCM_____.TTF", "TCB_____.TTF"), ("ROCK.TTF", "ROCKB.TTF"), ("yugothr.ttc", "yugothb.ttc"), ("constan.ttf", "constanb.ttf"), ("BKANT.TTF", "ANTQUAB.TTF")]
 def real(i):
     rng = np.random.default_rng(1700 + i); k = (i >= 60) + (i >= 84) + (i >= 108) + (i >= 132) + (i >= 156); shop, who, drug, sig, warn = (RX3, RX4, RX5, RX6, RX7, RX8)[k][i % 8]; reg, bold = (FACES3, FACES4, FACES5, FACES6, FACES7, FACES8)[k][(i // 2) % 6]; gap = [22, 36, 48][i % 3]; pt = S / 54.0; w, h = round(math.radians(360 - gap) * S), 800; im = Image.new("RGB", (w, h), (250, 250, 248)); d = ImageDraw.Draw(im)
     f = lambda p, b=0: ImageFont.truetype(F + (bold if b else reg), round(p * pt)); ink = (18, 18, 22); col = [(20, 84, 140), (150, 30, 40), (20, 100, 80)][i % 3]; printed = []; x, y = 40, 26
